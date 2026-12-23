@@ -21,6 +21,8 @@
       --texte-doux: #b9c6e2;
       --degrade-lys: linear-gradient(to top, #b9cee6 0%, #ffffff 46%, #fdfbff 100%);
       --degrade-interne: linear-gradient(to top, #d9c48c 0%, #f4ead0 34%, #ffffff 78%);
+      --degrade-hibiscus: linear-gradient(to top, #ff6b9d 0%, #c44569 50%, #ff8fab 100%);
+      --degrade-tulipe: linear-gradient(to top, #ff85a1 0%, #c7a8ff 50%, #ffb3c7 100%);
       font-size: clamp(14px, 2.1vmin, 20px);
     }
 
@@ -388,6 +390,53 @@
       clip-path: polygon(50% 100%, 100% 58%, 78% 16%, 50% 0%, 22% 16%, 0% 58%);
     }
 
+    /* Hibiscus & Tulipe : tépales plus larges et colorés */
+    .flower--hib .tepal {
+      background-image: var(--degrade-hibiscus);
+      clip-path: polygon(50% 100%, 95% 62%, 88% 28%, 50% 0%, 12% 28%, 5% 62%);
+    }
+
+    .flower--tul .tepal {
+      background-image: var(--degrade-tulipe);
+      clip-path: polygon(50% 100%, 92% 68%, 78% 32%, 50% 0%, 22% 32%, 8% 68%);
+    }
+
+    .flower--hib .tepal--inner::before {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 42%;
+      width: 44%;
+      height: 34%;
+      border-radius: 50%;
+      background-image:
+        radial-gradient(circle, rgba(255,143,171,0.9) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(255,143,171,0.75) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(255,143,171,0.75) 0 22%, transparent 26%);
+      background-size: 34% 34%, 34% 34%, 34% 34%;
+      background-position: 0 0, 100% 0, 50% 100%;
+      background-repeat: no-repeat;
+      filter: blur(0.15vmin);
+    }
+
+    .flower--tul .tepal--inner::before {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 42%;
+      width: 44%;
+      height: 34%;
+      border-radius: 50%;
+      background-image:
+        radial-gradient(circle, rgba(255,179,199,0.9) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(255,179,199,0.75) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(255,179,199,0.75) 0 22%, transparent 26%);
+      background-size: 34% 34%, 34% 34%, 34% 34%;
+      background-position: 0 0, 100% 0, 50% 100%;
+      background-repeat: no-repeat;
+      filter: blur(0.15vmin);
+    }
+
     .tepal--inner::before {
       content: "";
       position: absolute;
@@ -513,6 +562,44 @@
     .flower--3 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.46s); }
     .flower--3 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 0.58s); }
 
+    /* Hibiscus - décalage des pétales */
+    .flower--hib1 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.16s); }
+    .flower--hib1 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.32s); }
+    .flower--hib1 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.48s); }
+    .flower--hib1 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.64s); }
+    .flower--hib1 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 0.80s); }
+
+    .flower--hib2 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.18s); }
+    .flower--hib2 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.36s); }
+    .flower--hib2 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.54s); }
+    .flower--hib2 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.72s); }
+    .flower--hib2 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 0.90s); }
+
+    .flower--hib3 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.20s); }
+    .flower--hib3 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.40s); }
+    .flower--hib3 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.60s); }
+    .flower--hib3 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.80s); }
+    .flower--hib3 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 1.00s); }
+
+    /* Tulipe - décalage des pétales */
+    .flower--tul1 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.22s); }
+    .flower--tul1 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.44s); }
+    .flower--tul1 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.66s); }
+    .flower--tul1 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.88s); }
+    .flower--tul1 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 1.10s); }
+
+    .flower--tul2 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.24s); }
+    .flower--tul2 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.48s); }
+    .flower--tul2 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.72s); }
+    .flower--tul2 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.96s); }
+    .flower--tul2 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 1.20s); }
+
+    .flower--tul3 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.26s); }
+    .flower--tul3 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.52s); }
+    .flower--tul3 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.78s); }
+    .flower--tul3 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 1.04s); }
+    .flower--tul3 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 1.30s); }
+
     /* ══════════════════════════════════════════════════════════════
        RESPONSIVE
        ══════════════════════════════════════════════════════════════ */
@@ -589,19 +676,22 @@
         </div>
       </div>
 
-      <div class="flower flower--2" style="--h:26vmin; --tilt:11deg; --d:1s; --t:3.1s; --appear-delay:2.2s">
+      <!-- ═══════════════════════════════════════════════════════════════
+           HIBISCUS (à gauche) - 3 fleurs
+           ═══════════════════════════════════════════════════════════════ -->
+      <div class="flower flower--hib flower--hib1" style="--h:28vmin; --tilt:-18deg; --d:0.5s; --t:2.8s; --appear-delay:2.0s">
         <div class="stalk">
           <span class="stem">
-            <span class="leaf leaf--right" style="--at:56%"></span>
-            <span class="leaf leaf--left"  style="--at:30%"></span>
+            <span class="leaf leaf--left"  style="--at:55%"></span>
+            <span class="leaf leaf--right" style="--at:40%"></span>
           </span>
           <div class="head">
-            <span class="tepal"              style="--a:0deg"></span>
-            <span class="tepal tepal--inner" style="--a:60deg"></span>
-            <span class="tepal"              style="--a:120deg"></span>
-            <span class="tepal tepal--inner" style="--a:180deg"></span>
-            <span class="tepal"              style="--a:240deg"></span>
-            <span class="tepal tepal--inner" style="--a:300deg"></span>
+            <span class="tepal hib" style="--a:0deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:60deg"></span>
+            <span class="tepal hib" style="--a:120deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:180deg"></span>
+            <span class="tepal hib" style="--a:240deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:300deg"></span>
             <i class="band"></i>
             <span class="stamen" style="--a:-28deg"></span>
             <span class="stamen" style="--a:-14deg"></span>
@@ -612,19 +702,114 @@
         </div>
       </div>
 
-      <div class="flower flower--3" style="--h:30vmin; --tilt:-13deg; --d:1.7s; --t:3.6s; --appear-delay:2.6s">
+      <div class="flower flower--hib flower--hib2" style="--h:32vmin; --tilt:-12deg; --d:1.1s; --t:3.2s; --appear-delay:2.4s">
         <div class="stalk">
           <span class="stem">
-            <span class="leaf leaf--left"  style="--at:64%"></span>
-            <span class="leaf leaf--right" style="--at:38%"></span>
+            <span class="leaf leaf--left"  style="--at:62%"></span>
+            <span class="leaf leaf--right" style="--at:36%"></span>
           </span>
           <div class="head">
-            <span class="tepal"              style="--a:0deg"></span>
-            <span class="tepal tepal--inner" style="--a:60deg"></span>
-            <span class="tepal"              style="--a:120deg"></span>
-            <span class="tepal tepal--inner" style="--a:180deg"></span>
-            <span class="tepal"              style="--a:240deg"></span>
-            <span class="tepal tepal--inner" style="--a:300deg"></span>
+            <span class="tepal hib" style="--a:0deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:60deg"></span>
+            <span class="tepal hib" style="--a:120deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:180deg"></span>
+            <span class="tepal hib" style="--a:240deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:300deg"></span>
+            <i class="band"></i>
+            <span class="stamen" style="--a:-28deg"></span>
+            <span class="stamen" style="--a:-14deg"></span>
+            <span class="stamen" style="--a:0deg"></span>
+            <span class="stamen" style="--a:14deg"></span>
+            <span class="stamen" style="--a:28deg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flower flower--hib flower--hib3" style="--h:26vmin; --tilt:-15deg; --d:1.6s; --t:3.6s; --appear-delay:2.8s">
+        <div class="stalk">
+          <span class="stem">
+            <span class="leaf leaf--left"  style="--at:58%"></span>
+            <span class="leaf leaf--right" style="--at:42%"></span>
+          </span>
+          <div class="head">
+            <span class="tepal hib" style="--a:0deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:60deg"></span>
+            <span class="tepal hib" style="--a:120deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:180deg"></span>
+            <span class="tepal hib" style="--a:240deg"></span>
+            <span class="tepal hib tepal--inner" style="--a:300deg"></span>
+            <i class="band"></i>
+            <span class="stamen" style="--a:-28deg"></span>
+            <span class="stamen" style="--a:-14deg"></span>
+            <span class="stamen" style="--a:0deg"></span>
+            <span class="stamen" style="--a:14deg"></span>
+            <span class="stamen" style="--a:28deg"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════
+           TULIPE (à droite) - 3 fleurs
+           ═══════════════════════════════════════════════════════════════ -->
+      <div class="flower flower--tul flower--tul1" style="--h:28vmin; --tilt:20deg; --d:0.7s; --t:2.9s; --appear-delay:2.1s">
+        <div class="stalk">
+          <span class="stem">
+            <span class="leaf leaf--right" style="--at:58%"></span>
+            <span class="leaf leaf--left"  style="--at:38%"></span>
+          </span>
+          <div class="head">
+            <span class="tepal tul" style="--a:0deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:60deg"></span>
+            <span class="tepal tul" style="--a:120deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:180deg"></span>
+            <span class="tepal tul" style="--a:240deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:300deg"></span>
+            <i class="band"></i>
+            <span class="stamen" style="--a:-28deg"></span>
+            <span class="stamen" style="--a:-14deg"></span>
+            <span class="stamen" style="--a:0deg"></span>
+            <span class="stamen" style="--a:14deg"></span>
+            <span class="stamen" style="--a:28deg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flower flower--tul flower--tul2" style="--h:31vmin; --tilt:16deg; --d:1.3s; --t:3.4s; --appear-delay:2.6s">
+        <div class="stalk">
+          <span class="stem">
+            <span class="leaf leaf--right" style="--at:64%"></span>
+            <span class="leaf leaf--left"  style="--at:34%"></span>
+          </span>
+          <div class="head">
+            <span class="tepal tul" style="--a:0deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:60deg"></span>
+            <span class="tepal tul" style="--a:120deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:180deg"></span>
+            <span class="tepal tul" style="--a:240deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:300deg"></span>
+            <i class="band"></i>
+            <span class="stamen" style="--a:-28deg"></span>
+            <span class="stamen" style="--a:-14deg"></span>
+            <span class="stamen" style="--a:0deg"></span>
+            <span class="stamen" style="--a:14deg"></span>
+            <span class="stamen" style="--a:28deg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flower flower--tul flower--tul3" style="--h:26vmin; --tilt:24deg; --d:1.9s; --t:3.9s; --appear-delay:3.1s">
+        <div class="stalk">
+          <span class="stem">
+            <span class="leaf leaf--right" style="--at:60%"></span>
+            <span class="leaf leaf--left"  style="--at:40%"></span>
+          </span>
+          <div class="head">
+            <span class="tepal tul" style="--a:0deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:60deg"></span>
+            <span class="tepal tul" style="--a:120deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:180deg"></span>
+            <span class="tepal tul" style="--a:240deg"></span>
+            <span class="tepal tul tepal--inner" style="--a:300deg"></span>
             <i class="band"></i>
             <span class="stamen" style="--a:-28deg"></span>
             <span class="stamen" style="--a:-14deg"></span>
