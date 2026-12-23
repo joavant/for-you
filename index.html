@@ -3,93 +3,133 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Joyeux Noël — Fleurs de lys</title>
-  <meta name="description" content="Carte de Noël animée : des lys éclosent dans la nuit, sous la neige.">
+  <title>Joyeux Noël — Carte Magique</title>
+  <meta name="description" content="Carte de Noël animée : une carte qui s'ouvre magiquement pour révéler des fleurs de lys et un message.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital@0;1&display=swap">
   <style>
-    /* ─── Carte de Noël : lys qui poussent dans la nuit ──────────────────────
-       Divs CSS purs + perspective : tige qui grandit, 6 tépales déployés par
-       rotation autour de leur base, délais échelonnés, lueur floue.
-       Lys : tépales allongés à pointe effilée, 3 internes redressés à barbe
-       dorée, 5 étamines, bandeau d'or héraldique, sur champ bleu de France.
-       ─────────────────────────────────────────────────────────────────────── */
-
-    *,
-    *::before,
-    *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    /* ─── FOND NOIR INITIAL (avant l'ouverture) ─── */
     :root {
-      /* nuit héraldique : bleu de France, lys d'argent, or, givre */
       --nuit: #050a1c;
       --nuit-basse: #0d1a3a;
-      --lys: #fbfdff;
-      --lys-ombre: #cdddf0;
       --or: #e6bd63;
       --or-clair: #f7e3b3;
       --tige: #3f6b57;
       --tige-clair: #5b8f70;
       --texte: #e9eefb;
       --texte-doux: #b9c6e2;
-
       --degrade-lys: linear-gradient(to top, #b9cee6 0%, #ffffff 46%, #fdfbff 100%);
       --degrade-interne: linear-gradient(to top, #d9c48c 0%, #f4ead0 34%, #ffffff 78%);
-
       font-size: clamp(14px, 2.1vmin, 20px);
     }
 
-    html,
-    body {
-      height: 100%;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
 
     body {
-      position: relative;
-      min-height: 100svh;
       background-color: var(--nuit);
       color: var(--texte);
       font-family: "EB Garamond", Georgia, serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: center;
+      min-height: 100svh;
       overflow: hidden;
       perspective: 1000px;
-      padding-left: max(16px, env(safe-area-inset-left, 0px));
-      padding-right: max(16px, env(safe-area-inset-right, 0px));
-      padding-block: max(24px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-bottom, 0px));
+      padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
     }
 
-    /* ─── Ciel : étoiles + lueur d'horizon ────────────────────────────────── */
+    /* ══════════════════════════════════════════════════════════════
+       1. ÉCRAN D'OUVERTURE MAGIQUE
+       ══════════════════════════════════════════════════════════════ */
+    .veil {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--nuit);
+      animation: veil-lift 2.5s ease-in-out 1s forwards;
+    }
+
+    @keyframes veil-lift {
+      0% { opacity: 1; transform: scaleY(1); }
+      60% { opacity: 1; transform: scaleY(1.02); }
+      100% { opacity: 0; transform: scaleY(1.1); pointer-events: none; }
+    }
+
+    /* Centre lumineux qui pulse avant l'ouverture */
+    .veil::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(230,189,99,0.3) 0%, transparent 50%);
+      animation: pulse-center 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-center {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.5); opacity: 1; }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       2. ÉTINCELLES MAGIQUES
+       ══════════════════════════════════════════════════════════════ */
+    .sparks {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--or);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--or), 0 0 12px var(--or-clair);
+      animation: spark-fly var(--dur) ease-out var(--delay) forwards;
+      opacity: 0;
+    }
+
+    @keyframes spark-fly {
+      0% {
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+      }
+      20% {
+        opacity: 1;
+        transform: translate(var(--tx), var(--ty)) scale(1);
+      }
+      100% {
+        transform: translate(calc(var(--tx) * var(--dist), calc(var(--ty) * var(--dist))) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       3. CIEL ÉTOILÉ
+       ══════════════════════════════════════════════════════════════ */
     .night {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background-image:
-        radial-gradient(ellipse 60% 40% at 18% 12%, rgba(255, 255, 255, 0.07), transparent 70%),
-        radial-gradient(ellipse 45% 30% at 82% 22%, rgba(150, 190, 255, 0.09), transparent 70%),
-        radial-gradient(circle at 25% 8%, rgba(255, 255, 255, 0.9) 0 0.9px, transparent 1.6px),
-        radial-gradient(circle at 63% 14%, rgba(255, 255, 255, 0.75) 0 0.8px, transparent 1.5px),
-        radial-gradient(circle at 88% 6%, rgba(255, 255, 255, 0.7) 0 0.9px, transparent 1.6px),
-        radial-gradient(circle at 42% 26%, rgba(230, 189, 99, 0.75) 0 0.8px, transparent 1.5px),
-        radial-gradient(circle at 8% 34%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.4px),
-        radial-gradient(circle at 74% 38%, rgba(255, 255, 255, 0.5) 0 0.7px, transparent 1.4px),
-        radial-gradient(ellipse 130% 70% at 50% 118%, rgba(58, 98, 168, 0.85) 0%, rgba(20, 38, 80, 0.55) 45%, transparent 74%),
+        radial-gradient(circle at 25% 8%, rgba(255,255,255,0.9) 0 0.9px, transparent 1.6px),
+        radial-gradient(circle at 63% 14%, rgba(255,255,255,0.75) 0 0.8px, transparent 1.5px),
+        radial-gradient(circle at 88% 6%, rgba(255,255,255,0.7) 0 0.9px, transparent 1.6px),
+        radial-gradient(circle at 42% 26%, rgba(230,189,99,0.75) 0 0.8px, transparent 1.5px),
+        radial-gradient(circle at 8% 34%, rgba(255,255,255,0.55) 0 0.7px, transparent 1.4px),
+        radial-gradient(circle at 74% 38%, rgba(255,255,255,0.5) 0 0.7px, transparent 1.4px),
+        radial-gradient(ellipse 130% 70% at 50% 118%, rgba(58,98,168,0.85) 0%, rgba(20,38,80,0.55) 45%, transparent 74%),
         linear-gradient(to bottom, var(--nuit) 0%, var(--nuit-basse) 62%, #16294f 100%);
-      background-size:
-        100% 100%, 100% 100%,
-        34vmax 34vmax, 27vmax 27vmax, 41vmax 41vmax,
-        22vmax 22vmax, 30vmax 30vmax, 25vmax 25vmax,
-        100% 100%, 100% 100%;
+      background-size: 34vmax 34vmax, 27vmax 27vmax, 41vmax 41vmax, 22vmax 22vmax, 30vmax 30vmax, 25vmax 25vmax, 100% 100%, 100% 100%;
+      opacity: 0;
+      animation: fade-in 2s ease-out 1.5s forwards;
     }
 
-    /* reflet doré du sol enneigé */
     .night::after {
       content: "";
       position: absolute;
@@ -99,17 +139,25 @@
       width: 130vw;
       height: 22vmin;
       border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-      background: radial-gradient(ellipse at 50% 100%, rgba(230, 189, 99, 0.16), rgba(214, 231, 255, 0.09) 40%, transparent 70%);
+      background: radial-gradient(ellipse at 50% 100%, rgba(230,189,99,0.16), rgba(214,231,255,0.09) 40%, transparent 70%);
       filter: blur(0.6vmin);
     }
 
-    /* ─── Neige ───────────────────────────────────────────────────────────── */
+    @keyframes fade-in {
+      to { opacity: 1; }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       4. NEIGE
+       ══════════════════════════════════════════════════════════════ */
     .neige {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       overflow: hidden;
+      opacity: 0;
+      animation: fade-in 2s ease-out 2s forwards;
     }
 
     .flake {
@@ -118,32 +166,39 @@
       width: var(--s);
       height: var(--s);
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 calc(var(--s) * 1.6) rgba(220, 235, 255, 0.5);
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 0 calc(var(--s)*1.6) rgba(220,235,255,0.5);
       animation: chute var(--duree) linear var(--debut) infinite;
     }
 
     @keyframes chute {
-      0% {
-        transform: translate3d(0, 0, 0);
-        opacity: 0;
-      }
-      8% {
-        opacity: var(--opacite, 0.85);
-      }
-      100% {
-        transform: translate3d(var(--derive, 4vw), 112vh, 0);
-        opacity: 0.15;
-      }
+      0% { transform: translate3d(0,0,0); opacity: 0; }
+      8% { opacity: var(--opacite,0.85); }
+      100% { transform: translate3d(var(--derive,4vw),112vh,0); opacity: 0.15; }
     }
 
-    /* ─── Vœux ────────────────────────────────────────────────────────────── */
-    .voeux {
+    /* ══════════════════════════════════════════════════════════════
+       5. CARTE CENTRALE
+       ══════════════════════════════════════════════════════════════ */
+    .card {
       position: relative;
-      z-index: 20;
-      margin-top: auto;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 800px;
+      min-height: 70vh;
+      padding: 2rem;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       6. MESSAGE ANIMÉ
+       ══════════════════════════════════════════════════════════════════════ */
+    .voeux {
       text-align: center;
-      padding-block: 2rem;
+      margin-bottom: 2rem;
     }
 
     .voeux__titre {
@@ -153,45 +208,46 @@
       letter-spacing: 0.06em;
       line-height: 1.05;
       color: var(--or-clair);
-      text-shadow: 0 0 3rem rgba(230, 189, 99, 0.28), 0 1px 0 rgba(0, 0, 0, 0.4);
+      text-shadow: 0 0 3rem rgba(230,189,99,0.5), 0 0 8rem rgba(230,189,99,0.3);
       text-wrap: balance;
       opacity: 0;
-      animation: apparaitre 1.6s ease-out 0.6s forwards;
+      animation: title-appear 1.5s ease-out 2.5s forwards;
     }
 
     .voeux__mot {
-      margin-top: 0.9rem;
+      margin-top: 1.2rem;
       font-style: italic;
-      font-size: clamp(1rem, 3.4vmin, 1.35rem);
-      line-height: 1.7;
+      font-size: clamp(1rem,3.4vmin,1.35rem);
+      line-height: 1.8;
       color: var(--texte-doux);
-      max-width: 34ch;
+      max-width: 38ch;
       margin-inline: auto;
       opacity: 0;
-      animation: apparaitre 1.8s ease-out 3.4s forwards;
+      animation: message-appear 1.8s ease-out 3.8s forwards;
     }
 
-    @keyframes apparaitre {
-      from {
-        opacity: 0;
-        transform: translateY(1.2rem);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
+    @keyframes title-appear {
+      0% { opacity: 0; transform: translateY(2rem) scale(0.8); filter: blur(8px); }
+      50% { filter: blur(2px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
 
-    /* ─── Plate-bande ─────────────────────────────────────────────────────── */
+    @keyframes message-appear {
+      0% { opacity: 0; transform: translateY(1.5rem); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       7. CHAMP DE FLEURS (3 LYS)
+       ══════════════════════════════════════════════════════════════════════ */
     .flowers {
       position: relative;
       z-index: 10;
-      flex: none;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 9vmin;
-      height: 46vmin;
+      gap: 8vmin;
+      height: 44vmin;
     }
 
     .flower {
@@ -200,6 +256,14 @@
       height: var(--h, 30vmin);
       transform-origin: bottom center;
       transform: rotate(var(--tilt, 0deg));
+      opacity: 0;
+      animation: flower-appear 1.5s ease-out var(--appear-delay) forwards;
+    }
+
+    @keyframes flower-appear {
+      0% { opacity: 0; transform: rotate(var(--tilt, 0deg)) scale(0.5); }
+      60% { opacity: 1; transform: rotate(var(--tilt, 0deg)) scale(1.05); }
+      100% { opacity: 1; transform: rotate(var(--tilt, 0deg)) scale(1); }
     }
 
     .stalk {
@@ -208,7 +272,6 @@
       animation: balancement 7s ease-in-out var(--t, 1.5s) infinite alternate;
     }
 
-    /* Tige : pousse depuis le sol */
     .stem {
       position: absolute;
       bottom: 0;
@@ -217,12 +280,11 @@
       height: 100%;
       border-radius: 45% 55% 40% 60% / 6px 6px 3px 3px;
       background-image: linear-gradient(to top, #2c4d3e, var(--tige) 45%, var(--tige-clair));
-      box-shadow: 0 0 1.4vmin rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 1.4vmin rgba(0,0,0,0.45);
       transform-origin: bottom center;
-      animation: pousser var(--pd, 1.5s) cubic-bezier(0.25, 0.8, 0.35, 1) var(--d, 0.2s) backwards;
+      animation: pousser var(--pd, 1.5s) cubic-bezier(0.25,0.8,0.35,1) var(--d, 0.2s) backwards;
     }
 
-    /* hampe renflée au sommet */
     .stem::after {
       content: "";
       position: absolute;
@@ -236,15 +298,10 @@
     }
 
     @keyframes pousser {
-      from {
-        transform: scaleY(0);
-      }
-      to {
-        transform: scaleY(1);
-      }
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
     }
 
-    /* Feuilles sur la hampe */
     .leaf {
       position: absolute;
       bottom: var(--at, 50%);
@@ -252,7 +309,7 @@
       height: 3.1vmin;
       border-radius: 60% 40% 55% 45% / 90% 90% 10% 10%;
       background-image: linear-gradient(100deg, #2f5546 0%, var(--tige-clair) 70%, #7fab8c 100%);
-      box-shadow: inset 0 0.3vmin 0.7vmin rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0.3vmin 0.7vmin rgba(255,255,255,0.16);
       opacity: 0.94;
     }
 
@@ -271,28 +328,15 @@
     }
 
     @keyframes feuille-gauche {
-      from {
-        transform: rotate(-6deg) scale(0.08);
-        opacity: 0;
-      }
-      to {
-        transform: rotate(-38deg) scale(1);
-        opacity: 0.94;
-      }
+      from { transform: rotate(-6deg) scale(0.08); opacity: 0; }
+      to { transform: rotate(-38deg) scale(1); opacity: 0.94; }
     }
 
     @keyframes feuille-droite {
-      from {
-        transform: rotate(6deg) scaleX(-0.08) scaleY(0.08);
-        opacity: 0;
-      }
-      to {
-        transform: rotate(38deg) scaleX(-1) scaleY(1);
-        opacity: 0.94;
-      }
+      from { transform: rotate(6deg) scaleX(-0.08) scaleY(0.08); opacity: 0; }
+      to { transform: rotate(38deg) scaleX(-1) scaleY(1); opacity: 0.94; }
     }
 
-    /* ─── La fleur ────────────────────────────────────────────────────────── */
     .head {
       position: absolute;
       top: -1.2vmin;
@@ -302,7 +346,7 @@
       transform-origin: bottom center;
     }
 
-    /* les 6 tépales rayonnent depuis ce point */
+    /* Lueur dorée autour de la fleur */
     .head::before {
       content: "";
       position: absolute;
@@ -318,9 +362,7 @@
     }
 
     @keyframes lueur {
-      to {
-        opacity: 0.5;
-      }
+      to { opacity: 0.5; }
     }
 
     .tepal {
@@ -332,12 +374,11 @@
       transform-origin: 50% 100%;
       clip-path: polygon(50% 100%, 97% 66%, 84% 24%, 50% 0%, 16% 24%, 3% 66%);
       background-image: var(--degrade-lys);
-      box-shadow: inset 0 0 2vmin rgba(160, 185, 215, 0.5);
+      box-shadow: inset 0 0 2vmin rgba(160,185,215,0.5);
       opacity: 0;
-      animation: epanouir var(--bd, 1.35s) cubic-bezier(0.2, 0.85, 0.3, 1.06) var(--t, 1.5s) forwards;
+      animation: epanouir var(--bd, 1.35s) cubic-bezier(0.2,0.85,0.3,1.06) var(--t, 1.5s) forwards;
     }
 
-    /* les 3 tépales internes, plus courts et plus redressés, barbe dorée */
     .tepal--inner {
       left: -3vmin;
       width: 6vmin;
@@ -356,9 +397,9 @@
       height: 34%;
       border-radius: 50%;
       background-image:
-        radial-gradient(circle, rgba(214, 163, 62, 0.9) 0 22%, transparent 26%),
-        radial-gradient(circle, rgba(214, 163, 62, 0.75) 0 22%, transparent 26%),
-        radial-gradient(circle, rgba(214, 163, 62, 0.75) 0 22%, transparent 26%);
+        radial-gradient(circle, rgba(214,163,62,0.9) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(214,163,62,0.75) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(214,163,62,0.75) 0 22%, transparent 26%);
       background-size: 34% 34%, 34% 34%, 34% 34%;
       background-position: 0 0, 100% 0, 50% 100%;
       background-repeat: no-repeat;
@@ -366,24 +407,12 @@
     }
 
     @keyframes epanouir {
-      0% {
-        transform: rotate(var(--a, 0deg)) scale(0.08, 0.05);
-        opacity: 0;
-      }
-      22% {
-        opacity: 0.75;
-      }
-      55% {
-        transform: rotate(calc(var(--a, 0deg) + 9deg)) scale(0.72, 0.66);
-        opacity: 0.95;
-      }
-      100% {
-        transform: rotate(var(--a, 0deg)) scale(1, 1);
-        opacity: 0.97;
-      }
+      0% { transform: rotate(var(--a,0deg)) scale(0.08,0.05); opacity: 0; }
+      22% { opacity: 0.75; }
+      55% { transform: rotate(calc(var(--a,0deg)+9deg)) scale(0.72,0.66); opacity: 0.95; }
+      100% { transform: rotate(var(--a,0deg)) scale(1,1); opacity: 0.97; }
     }
 
-    /* Étamines : filet d'or surmonté d'une anthère */
     .stamen {
       position: absolute;
       bottom: 0;
@@ -392,10 +421,10 @@
       height: 9.2vmin;
       border-radius: 40%;
       transform-origin: 50% 100%;
-      transform: rotate(var(--a, 0deg));
+      transform: rotate(var(--a,0deg));
       background-image: linear-gradient(to top, var(--or) 0%, var(--or-clair) 82%);
       opacity: 0;
-      animation: etamines 1.1s ease-out calc(var(--t, 1.5s) + 0.75s) forwards;
+      animation: etamines 1.1s ease-out calc(var(--t,1.5s)+0.75s) forwards;
       z-index: 8;
     }
 
@@ -409,22 +438,14 @@
       height: 2.1vmin;
       border-radius: 45% / 60%;
       background-image: linear-gradient(to top, #a56d1d, #e8b45a 60%, #f7dc9c);
-      box-shadow: 0 0 1vmin rgba(230, 189, 99, 0.75);
+      box-shadow: 0 0 1vmin rgba(230,189,99,0.75);
     }
 
     @keyframes etamines {
-      0% {
-        transform: rotate(var(--a, 0deg)) scale(0.15, 0.1);
-        opacity: 0;
-      }
-      to {
-        transform: rotate(calc(var(--a, 0deg) * 1.35)) scale(1, 1);
-        opacity: 0.98;
-      }
+      0% { transform: rotate(var(--a,0deg)) scale(0.15,0.1); opacity: 0; }
+      to { transform: rotate(calc(var(--a,0deg)*1.35)) scale(1,1); opacity: 0.98; }
     }
 
-    /* Bandeau d'or héraldique (le « nuage » de la fleur de lys) sous la
-       couronne, avec ses barbes latérales en pointillé */
     .band {
       position: absolute;
       left: -4.1vmin;
@@ -434,28 +455,21 @@
       border-radius: 50% 50% 46% 46% / 78% 78% 30% 30%;
       background-image: linear-gradient(to bottom, #9a6f22 0%, var(--or) 42%, var(--or-clair) 74%, #b98d38 100%);
       box-shadow:
-        inset 0 0.35vmin 0.5vmin rgba(255, 255, 255, 0.5),
+        inset 0 0.35vmin 0.5vmin rgba(255,255,255,0.5),
         -4.7vmin 1.5vmin 0 -0.95vmin var(--or),
         4.7vmin 1.5vmin 0 -0.95vmin var(--or),
         -3.3vmin 2.7vmin 0 -1.15vmin #d9ac50,
         3.3vmin 2.7vmin 0 -1.15vmin #d9ac50;
       z-index: 1;
       opacity: 0;
-      animation: bandeau 0.9s ease-out calc(var(--t, 1.5s) + 0.15s) forwards;
+      animation: bandeau 0.9s ease-out calc(var(--t,1.5s)+0.15s) forwards;
     }
 
     @keyframes bandeau {
-      from {
-        transform: scaleX(0.2);
-        opacity: 0;
-      }
-      to {
-        transform: scaleX(1);
-        opacity: 1;
-      }
+      from { transform: scaleX(0.2); opacity: 0; }
+      to { transform: scaleX(1); opacity: 1; }
     }
 
-    /* Gorge claire au centre de la couronne */
     .head::after {
       content: "";
       position: absolute;
@@ -464,29 +478,23 @@
       width: 3.4vmin;
       height: 3.4vmin;
       border-radius: 50%;
-      background: radial-gradient(circle, #fffdf4 0%, #f2e3c0 55%, rgba(230, 189, 99, 0.2) 100%);
-      box-shadow: 0 0 2vmin rgba(255, 250, 230, 0.7);
+      background: radial-gradient(circle, #fffdf4 0%, #f2e3c0 55%, rgba(230,189,99,0.2) 100%);
+      box-shadow: 0 0 2vmin rgba(255,250,230,0.7);
       opacity: 0;
       z-index: 12;
-      animation: gorge 1.2s ease-out calc(var(--t, 1.5s) + 0.5s) forwards;
+      animation: gorge 1.2s ease-out calc(var(--t,1.5s)+0.5s) forwards;
     }
 
     @keyframes gorge {
-      to {
-        opacity: 0.95;
-      }
+      to { opacity: 0.95; }
     }
 
     @keyframes balancement {
-      from {
-        transform: rotate(-1.6deg) translateX(-0.3vmin);
-      }
-      to {
-        transform: rotate(1.9deg) translateX(0.3vmin);
-      }
+      from { transform: rotate(-1.6deg) translateX(-0.3vmin); }
+      to { transform: rotate(1.9deg) translateX(0.3vmin); }
     }
 
-    /* Chaque lys ouvre ses tépales avec un léger décalage */
+    /* Chaque fleur ouvre ses pétales avec un léger décalage */
     .flower--1 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.12s); }
     .flower--1 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.24s); }
     .flower--1 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.36s); }
@@ -505,45 +513,25 @@
     .flower--3 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.46s); }
     .flower--3 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 0.58s); }
 
-    /* ─── Responsive ──────────────────────────────────────────────────────── */
+    /* ══════════════════════════════════════════════════════════════
+       RESPONSIVE
+       ══════════════════════════════════════════════════════════════ */
     @media (max-width: 640px) {
-      .flowers {
-        gap: 7vmin;
-        height: 40vmin;
-      }
-
-      .tepal {
-        height: 15vmin;
-      }
-
-      .tepal--inner {
-        height: 12.5vmin;
-      }
+      .flowers { gap: 7vmin; height: 38vmin; }
+      .tepal { height: 14vmin; }
+      .tepal--inner { height: 12vmin; }
     }
 
     @media (max-height: 560px) {
-      .voeux {
-        padding-block: 0.8rem;
-      }
-
-      .flowers {
-        height: 34vmin;
-      }
+      .flowers { height: 32vmin; }
+      .voeux { padding-block: 0.8rem; }
     }
 
-    /* ─── Accessibilité : pas de mouvement inutile ────────────────────────── */
+    /* Accessibilité */
     @media (prefers-reduced-motion: reduce) {
-      .flake {
-        animation-duration: 60s;
-      }
-
-      .stalk {
-        animation: none;
-      }
-
-      *,
-      *::before,
-      *::after {
+      .flake { animation-duration: 60s; }
+      .stalk { animation: none; }
+      *, *::before, *::after {
         animation-duration: 0.001ms !important;
         animation-delay: 0ms !important;
         animation-iteration-count: 1 !important;
@@ -553,130 +541,141 @@
   </style>
 </head>
 <body>
-  <div class="night" aria-hidden="true"></div>
-  <div class="neige" id="neige" aria-hidden="true"></div>
 
-  <!-- ═══ MESSAGE PERSONNALISABLE : les 2 lignes ci-dessous ═══ -->
-  <header class="voeux">
-    <h1 class="voeux__titre">Joyeux Noël</h1>
-    <p class="voeux__mot">À toi qui rends cette année plus lumineuse.<br>Et plus joyeuse</p>
-  </header>
-  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- 1. VOILE D'OUVERTURE MAGIQUE -->
+  <div class="veil"></div>
 
-  <div class="flowers" aria-hidden="true">
+  <!-- 2. ÉTINCELLES MAGIQUES -->
+  <div class="sparks" id="sparks"></div>
 
-    <!-- ═══ AJOUTER UN LYS : copier un bloc .flower entier, puis régler
-         --h hauteur de tige · --tilt inclinaison
-         --d délai de pousse · --t délai d'éclosion ═══ -->
-    <div class="flower flower--1" style="--h:34vmin; --tilt:-3deg; --d:0.2s; --t:1.5s">
-      <div class="stalk">
-        <span class="stem">
-          <span class="leaf leaf--left"  style="--at:60%"></span>
-          <span class="leaf leaf--right" style="--at:34%"></span>
-        </span>
-        <div class="head">
-          <span class="tepal"              style="--a:0deg"></span>
-          <span class="tepal tepal--inner" style="--a:60deg"></span>
-          <span class="tepal"              style="--a:120deg"></span>
-          <span class="tepal tepal--inner" style="--a:180deg"></span>
-          <span class="tepal"              style="--a:240deg"></span>
-          <span class="tepal tepal--inner" style="--a:300deg"></span>
-          <i class="band"></i>
-          <span class="stamen" style="--a:-28deg"></span>
-          <span class="stamen" style="--a:-14deg"></span>
-          <span class="stamen" style="--a:0deg"></span>
-          <span class="stamen" style="--a:14deg"></span>
-          <span class="stamen" style="--a:28deg"></span>
+  <!-- 3. CIEL -->
+  <div class="night"></div>
+
+  <!-- 4. NEIGE -->
+  <div class="neige" id="neige"></div>
+
+  <!-- 5. CARTE CENTRALE -->
+  <div class="card">
+
+    <!-- 6. MESSAGE -->
+    <header class="voeux">
+      <h1 class="voeux__titre">Joyeux Noël</h1>
+      <p class="voeux__mot">À toi qui rends cette année plus lumineuse.<br>Ces fleurs poussent cette nuit pour te le dire.</p>
+    </header>
+
+    <!-- 7. 3 FLEURS DE LYS -->
+    <div class="flowers">
+
+      <div class="flower flower--1" style="--h:34vmin; --tilt:-3deg; --d:0.2s; --t:2.5s; --appear-delay:1.8s">
+        <div class="stalk">
+          <span class="stem">
+            <span class="leaf leaf--left"  style="--at:60%"></span>
+            <span class="leaf leaf--right" style="--at:34%"></span>
+          </span>
+          <div class="head">
+            <span class="tepal"              style="--a:0deg"></span>
+            <span class="tepal tepal--inner" style="--a:60deg"></span>
+            <span class="tepal"              style="--a:120deg"></span>
+            <span class="tepal tepal--inner" style="--a:180deg"></span>
+            <span class="tepal"              style="--a:240deg"></span>
+            <span class="tepal tepal--inner" style="--a:300deg"></span>
+            <i class="band"></i>
+            <span class="stamen" style="--a:-28deg"></span>
+            <span class="stamen" style="--a:-14deg"></span>
+            <span class="stamen" style="--a:0deg"></span>
+            <span class="stamen" style="--a:14deg"></span>
+            <span class="stamen" style="--a:28deg"></span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="flower flower--2" style="--h:26vmin; --tilt:11deg; --d:1s; --t:2.1s">
-      <div class="stalk">
-        <span class="stem">
-          <span class="leaf leaf--right" style="--at:56%"></span>
-          <span class="leaf leaf--left"  style="--at:30%"></span>
-        </span>
-        <div class="head">
-          <span class="tepal"              style="--a:0deg"></span>
-          <span class="tepal tepal--inner" style="--a:60deg"></span>
-          <span class="tepal"              style="--a:120deg"></span>
-          <span class="tepal tepal--inner" style="--a:180deg"></span>
-          <span class="tepal"              style="--a:240deg"></span>
-          <span class="tepal tepal--inner" style="--a:300deg"></span>
-          <i class="band"></i>
-          <span class="stamen" style="--a:-28deg"></span>
-          <span class="stamen" style="--a:-14deg"></span>
-          <span class="stamen" style="--a:0deg"></span>
-          <span class="stamen" style="--a:14deg"></span>
-          <span class="stamen" style="--a:28deg"></span>
+      <div class="flower flower--2" style="--h:26vmin; --tilt:11deg; --d:1s; --t:3.1s; --appear-delay:2.2s">
+        <div class="stalk">
+          <span class="stem">
+            <span class="leaf leaf--right" style="--at:56%"></span>
+            <span class="leaf leaf--left"  style="--at:30%"></span>
+          </span>
+          <div class="head">
+            <span class="tepal"              style="--a:0deg"></span>
+            <span class="tepal tepal--inner" style="--a:60deg"></span>
+            <span class="tepal"              style="--a:120deg"></span>
+            <span class="tepal tepal--inner" style="--a:180deg"></span>
+            <span class="tepal"              style="--a:240deg"></span>
+            <span class="tepal tepal--inner" style="--a:300deg"></span>
+            <i class="band"></i>
+            <span class="stamen" style="--a:-28deg"></span>
+            <span class="stamen" style="--a:-14deg"></span>
+            <span class="stamen" style="--a:0deg"></span>
+            <span class="stamen" style="--a:14deg"></span>
+            <span class="stamen" style="--a:28deg"></span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="flower flower--3" style="--h:30vmin; --tilt:-13deg; --d:1.7s; --t:2.6s">
-      <div class="stalk">
-        <span class="stem">
-          <span class="leaf leaf--left"  style="--at:64%"></span>
-          <span class="leaf leaf--right" style="--at:38%"></span>
-        </span>
-        <div class="head">
-          <span class="tepal"              style="--a:0deg"></span>
-          <span class="tepal tepal--inner" style="--a:60deg"></span>
-          <span class="tepal"              style="--a:120deg"></span>
-          <span class="tepal tepal--inner" style="--a:180deg"></span>
-          <span class="tepal"              style="--a:240deg"></span>
-          <span class="tepal tepal--inner" style="--a:300deg"></span>
-          <i class="band"></i>
-          <span class="stamen" style="--a:-28deg"></span>
-          <span class="stamen" style="--a:-14deg"></span>
-          <span class="stamen" style="--a:0deg"></span>
-          <span class="stamen" style="--a:14deg"></span>
-          <span class="stamen" style="--a:28deg"></span>
+      <div class="flower flower--3" style="--h:30vmin; --tilt:-13deg; --d:1.7s; --t:3.6s; --appear-delay:2.6s">
+        <div class="stalk">
+          <span class="stem">
+            <span class="leaf leaf--left"  style="--at:64%"></span>
+            <span class="leaf leaf--right" style="--at:38%"></span>
+          </span>
+          <div class="head">
+            <span class="tepal"              style="--a:0deg"></span>
+            <span class="tepal tepal--inner" style="--a:60deg"></span>
+            <span class="tepal"              style="--a:120deg"></span>
+            <span class="tepal tepal--inner" style="--a:180deg"></span>
+            <span class="tepal"              style="--a:240deg"></span>
+            <span class="tepal tepal--inner" style="--a:300deg"></span>
+            <i class="band"></i>
+            <span class="stamen" style="--a:-28deg"></span>
+            <span class="stamen" style="--a:-14deg"></span>
+            <span class="stamen" style="--a:0deg"></span>
+            <span class="stamen" style="--a:14deg"></span>
+            <span class="stamen" style="--a:28deg"></span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="flower flower--4" style="--h:15vmin; --til13deg; --d:2,4s; --t:2.6s">
-      <div class="stalk">
-        <span class="stem">
-          <span class="leaf leaf--left"  style="--at:64%"></span>
-          <span class="leaf leaf--right" style="--at:38%"></span>
-        </span>
-        <div class="head">
-          <span class="tepal"              style="--a:0deg"></span>
-          <span class="tepal tepal--inner" style="--a:60deg"></span>
-          <span class="tepal"              style="--a:120deg"></span>
-          <span class="tepal tepal--inner" style="--a:180deg"></span>
-          <span class="tepal"              style="--a:240deg"></span>
-          <span class="tepal tepal--inner" style="--a:300deg"></span>
-          <i class="band"></i>
-          <span class="stamen" style="--a:-28deg"></span>
-          <span class="stamen" style="--a:-14deg"></span>
-          <span class="stamen" style="--a:0deg"></span>
-          <span class="stamen" style="--a:14deg"></span>
-          <span class="stamen" style="--a:28deg"></span>
-        </div>
-      </div>
     </div>
-
   </div>
 
   <script>
-    // Flocons : le CSS fait la chute, ici on ne fait que les créer.
+    // Étincelles magiques
+    const sparks = document.getElementById('sparks');
     const frag = document.createDocumentFragment();
-    for (let i = 0; i < 42; i++) {
-      const f = document.createElement("span");
-      f.className = "flake";
-      f.style.setProperty("--s", (0.18 + Math.random() * 0.42).toFixed(2) + "vmin");
-      f.style.setProperty("--duree", (9 + Math.random() * 11).toFixed(1) + "s");
-      f.style.setProperty("--debut", (-Math.random() * 20).toFixed(1) + "s");
-      f.style.setProperty("--derive", (Math.random() * 12 - 6).toFixed(1) + "vw");
-      f.style.setProperty("--opacite", (0.4 + Math.random() * 0.5).toFixed(2));
-      f.style.left = (Math.random() * 100).toFixed(1) + "%";
-      frag.appendChild(f);
+    for (let i = 0; i < 50; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      const angle = Math.random() * 360;
+      const dist = 0.5 + Math.random() * 1.5;
+      s.style.cssText = `
+        left: 50%;
+        top: 50%;
+        --tx: ${Math.cos(angle * Math.PI / 180) * 50};
+        --ty: ${Math.sin(angle * Math.PI / 180) * 50};
+        --dist: ${dist};
+        --dur: ${0.8 + Math.random() * 1.2}s;
+        --delay: ${0.5 + Math.random() * 1}s;
+      `;
+      frag.appendChild(s);
     }
-    document.getElementById("neige").appendChild(frag);
+    sparks.appendChild(frag);
+
+    // Flocons de neige
+    const neige = document.getElementById('neige');
+    const frag2 = document.createDocumentFragment();
+    for (let i = 0; i < 42; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake';
+      f.style.setProperty('--s', (0.18 + Math.random() * 0.42).toFixed(2) + 'vmin');
+      f.style.setProperty('--duree', (9 + Math.random() * 11).toFixed(1) + 's');
+      f.style.setProperty('--debut', (-Math.random() * 20).toFixed(1) + 's');
+      f.style.setProperty('--derive', (Math.random() * 12 - 6).toFixed(1) + 'vw');
+      f.style.setProperty('--opacite', (0.4 + Math.random() * 0.5).toFixed(2));
+      f.style.left = (Math.random() * 100).toFixed(1) + '%';
+      frag2.appendChild(f);
+    }
+    neige.appendChild(frag2);
   </script>
+
 </body>
 </html>
