@@ -1,430 +1,99 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Joyeux Noël</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-    <style>
-        /* Layout: horizontal garden bed with flowers growing sequentially */
-        :root {
-            --bg: #faf8f3;
-            --ground: #e8dcc4;
-            --fg: #2d3e3f;
-            --accent: #d4536b;
-            --petal: #e85d75;
-            --petal-inner: #f28ca0;
-            --gold: #d4a853;
-            --green-stem: #5a7d5f;
-            --green-leaf: #6b9170;
-            --snow: rgba(255, 255, 255, 0.4);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                --bg: #1a1d23;
-                --ground: #2d3238;
-                --fg: #e8e4dd;
-                --accent: #e85d75;
-                --petal: #c74962;
-                --petal-inner: #d4536b;
-                --gold: #e0b964;
-                --green-stem: #4a6a4f;
-                --green-leaf: #5b7d60;
-                --snow: rgba(200, 220, 255, 0.3);
-                color-scheme: dark;
-            }
-        }
-
-        :root[data-theme="dark"] {
-            --bg: #1a1d23;
-            --ground: #2d3238;
-            --fg: #e8e4dd;
-            --accent: #e85d75;
-            --petal: #c74962;
-            --petal-inner: #d4536b;
-            --gold: #e0b964;
-            --green-stem: #4a6a4f;
-            --green-leaf: #5b7d60;
-            --snow: rgba(200, 220, 255, 0.3);
-            color-scheme: dark;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Lora', Georgia, serif;
-            background: var(--bg);
-            color: var(--fg);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow-x: hidden;
-            padding-left: max(16px, env(safe-area-inset-left, 0px));
-            padding-right: max(16px, env(safe-area-inset-right, 0px));
-            padding-block: 2rem;
-            position: relative;
-        }
-
-        .container {
-            max-width: 900px;
-            width: 100%;
-            text-align: center;
-            position: relative;
-            z-index: 2;
-        }
-
-        h1 {
-            font-family: 'Cinzel', serif;
-            font-size: clamp(2rem, 6vw, 3.5rem);
-            font-weight: 600;
-            margin-bottom: 1rem;
-            color: var(--accent);
-            opacity: 0;
-            animation: fadeIn 1.5s ease-out 0.3s forwards;
-        }
-
-        .garden {
-            position: relative;
-            width: 100%;
-            height: clamp(300px, 50vw, 450px);
-            margin: 3rem auto;
-            background: linear-gradient(to bottom, transparent 70%, var(--ground) 70%);
-            border-radius: 8px;
-        }
-
-        svg {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-        }
-
-        .message {
-            font-size: clamp(1rem, 3vw, 1.25rem);
-            line-height: 1.8;
-            margin-top: 2rem;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            opacity: 0;
-            animation: fadeIn 1.5s ease-out 8s forwards;
-        }
-
-        /* Flower animations */
-        .flower {
-            transform-origin: bottom center;
-        }
-
-        .stem {
-            stroke: var(--green-stem);
-            stroke-width: 2.5;
-            fill: none;
-            stroke-linecap: round;
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-        }
-
-        .leaf {
-            fill: var(--green-leaf);
-            opacity: 0;
-            transform-origin: center;
-        }
-
-        .bud {
-            opacity: 0;
-        }
-
-        .petal {
-            fill: var(--petal);
-            opacity: 0;
-            transform-origin: 50% 100%;
-        }
-
-        .petal-inner {
-            fill: var(--petal-inner);
-            opacity: 0;
-            transform-origin: 50% 90%;
-        }
-
-        .stamen-group {
-            opacity: 0;
-        }
-
-        .stamen {
-            fill: var(--gold);
-        }
-
-        /* Flower 1 */
-        #flower1 .stem { animation: growStem 2s ease-out 0.5s forwards; }
-        #flower1 .leaf { animation: growLeaf 1s ease-out 2s forwards; }
-        #flower1 .bud { animation: showBud 0.5s ease-out 2.5s forwards; }
-        #flower1 .petal { animation: bloomPetal 1.2s ease-out forwards; }
-        #flower1 .petal:nth-of-type(1) { animation-delay: 3s; }
-        #flower1 .petal:nth-of-type(2) { animation-delay: 3.15s; }
-        #flower1 .petal:nth-of-type(3) { animation-delay: 3.3s; }
-        #flower1 .petal:nth-of-type(4) { animation-delay: 3.45s; }
-        #flower1 .petal:nth-of-type(5) { animation-delay: 3.6s; }
-        #flower1 .petal:nth-of-type(6) { animation-delay: 3.75s; }
-        #flower1 .petal-inner { animation: bloomPetalInner 1s ease-out forwards; }
-        #flower1 .petal-inner:nth-of-type(1) { animation-delay: 3.3s; }
-        #flower1 .petal-inner:nth-of-type(2) { animation-delay: 3.45s; }
-        #flower1 .petal-inner:nth-of-type(3) { animation-delay: 3.6s; }
-        #flower1 .stamen-group { animation: fadeIn 0.8s ease-out 4.5s forwards; }
-
-        /* Flower 2 */
-        #flower2 .stem { animation: growStem 2s ease-out 1.5s forwards; }
-        #flower2 .leaf { animation: growLeaf 1s ease-out 3s forwards; }
-        #flower2 .bud { animation: showBud 0.5s ease-out 3.5s forwards; }
-        #flower2 .petal { animation: bloomPetal 1.2s ease-out forwards; }
-        #flower2 .petal:nth-of-type(1) { animation-delay: 4s; }
-        #flower2 .petal:nth-of-type(2) { animation-delay: 4.15s; }
-        #flower2 .petal:nth-of-type(3) { animation-delay: 4.3s; }
-        #flower2 .petal:nth-of-type(4) { animation-delay: 4.45s; }
-        #flower2 .petal:nth-of-type(5) { animation-delay: 4.6s; }
-        #flower2 .petal:nth-of-type(6) { animation-delay: 4.75s; }
-        #flower2 .petal-inner { animation: bloomPetalInner 1s ease-out forwards; }
-        #flower2 .petal-inner:nth-of-type(1) { animation-delay: 4.3s; }
-        #flower2 .petal-inner:nth-of-type(2) { animation-delay: 4.45s; }
-        #flower2 .petal-inner:nth-of-type(3) { animation-delay: 4.6s; }
-        #flower2 .stamen-group { animation: fadeIn 0.8s ease-out 5.5s forwards; }
-
-        /* Flower 3 */
-        #flower3 .stem { animation: growStem 2s ease-out 2.5s forwards; }
-        #flower3 .leaf { animation: growLeaf 1s ease-out 4s forwards; }
-        #flower3 .bud { animation: showBud 0.5s ease-out 4.5s forwards; }
-        #flower3 .petal { animation: bloomPetal 1.2s ease-out forwards; }
-        #flower3 .petal:nth-of-type(1) { animation-delay: 5s; }
-        #flower3 .petal:nth-of-type(2) { animation-delay: 5.15s; }
-        #flower3 .petal:nth-of-type(3) { animation-delay: 5.3s; }
-        #flower3 .petal:nth-of-type(4) { animation-delay: 5.45s; }
-        #flower3 .petal:nth-of-type(5) { animation-delay: 5.6s; }
-        #flower3 .petal:nth-of-type(6) { animation-delay: 5.75s; }
-        #flower3 .petal-inner { animation: bloomPetalInner 1s ease-out forwards; }
-        #flower3 .petal-inner:nth-of-type(1) { animation-delay: 5.3s; }
-        #flower3 .petal-inner:nth-of-type(2) { animation-delay: 5.45s; }
-        #flower3 .petal-inner:nth-of-type(3) { animation-delay: 5.6s; }
-        #flower3 .stamen-group { animation: fadeIn 0.8s ease-out 6.5s forwards; }
-
-        @keyframes growStem {
-            to { stroke-dashoffset: 0; }
-        }
-
-        @keyframes growLeaf {
-            from {
-                transform: scale(0);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        @keyframes showBud {
-            from { opacity: 0; transform: scale(0.3); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        @keyframes bloomPetal {
-            from {
-                transform: scaleY(0.1) translateY(-20px);
-                opacity: 0;
-            }
-            to {
-                transform: scaleY(1) translateY(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes bloomPetalInner {
-            from {
-                transform: scale(0);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        /* Snowflakes */
-        .snowflake {
-            position: fixed;
-            color: var(--snow);
-            font-size: 1.5rem;
-            pointer-events: none;
-            animation: fall linear infinite;
-            z-index: 1;
-        }
-
-        @keyframes fall {
-            from { transform: translateY(-10vh) rotate(0deg); }
-            to { transform: translateY(110vh) rotate(360deg); }
-        }
-
-        .snowflake:nth-child(1) { left: 5%; animation-duration: 12s; animation-delay: 0s; font-size: 1.2rem; }
-        .snowflake:nth-child(2) { left: 15%; animation-duration: 15s; animation-delay: 2s; }
-        .snowflake:nth-child(3) { left: 25%; animation-duration: 11s; animation-delay: 4s; font-size: 1.8rem; }
-        .snowflake:nth-child(4) { left: 35%; animation-duration: 13s; animation-delay: 1s; }
-        .snowflake:nth-child(5) { left: 45%; animation-duration: 14s; animation-delay: 3s; font-size: 1.3rem; }
-        .snowflake:nth-child(6) { left: 55%; animation-duration: 12s; animation-delay: 5s; }
-        .snowflake:nth-child(7) { left: 65%; animation-duration: 16s; animation-delay: 2s; font-size: 1.6rem; }
-        .snowflake:nth-child(8) { left: 75%; animation-duration: 13s; animation-delay: 0s; }
-        .snowflake:nth-child(9) { left: 85%; animation-duration: 11s; animation-delay: 4s; font-size: 1.4rem; }
-        .snowflake:nth-child(10) { left: 95%; animation-duration: 14s; animation-delay: 1s; }
-
-        @media (max-width: 600px) {
-            .garden {
-                height: 350px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joyeux Noël — Fleurs de lys</title>
+  <meta name="description" content="Carte de Noël animée : des lys éclosent dans la nuit, sous la neige.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital@0;1&display=swap">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-    <!-- Snowflakes -->
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
-    <div class="snowflake">❆</div>
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
-    <div class="snowflake">❆</div>
-    <div class="snowflake">❄</div>
-    <div class="snowflake">❅</div>
-    <div class="snowflake">❆</div>
-    <div class="snowflake">❄</div>
+  <div class="night" aria-hidden="true"></div>
+  <div class="neige" id="neige" aria-hidden="true"></div>
 
-    <div class="container">
-        <h1>Joyeux Noël</h1>
+  <!-- ═══ MESSAGE PERSONNALISABLE : les 2 lignes ci-dessous ═══ -->
+  <header class="voeux">
+    <h1 class="voeux__titre">Joyeux Noël</h1>
+    <p class="voeux__mot">À toi qui rends cette année plus lumineuse.<br>Ce lys pousse cette nuit pour te le dire.</p>
+  </header>
+  <!-- ══════════════════════════════════════════════════════════ -->
 
-        <div class="garden">
-            <svg viewBox="0 0 900 450" xmlns="http://www.w3.org/2000/svg">
-                <!-- Flower 1 -->
-                <g id="flower1" class="flower">
-                    <!-- Stem -->
-                    <path class="stem" d="M 200,420 Q 200,350 200,280 Q 200,220 195,160"/>
+  <div class="flowers" aria-hidden="true">
 
-                    <!-- Leaves -->
-                    <ellipse class="leaf" cx="180" cy="300" rx="25" ry="8" transform="rotate(-45 180 300)"/>
-                    <ellipse class="leaf" cx="220" cy="260" rx="25" ry="8" transform="rotate(30 220 260)"/>
-                    <ellipse class="leaf" cx="175" cy="220" rx="28" ry="9" transform="rotate(-50 175 220)"/>
-
-                    <!-- Bud center -->
-                    <circle class="bud" cx="195" cy="150" r="12" fill="var(--petal)"/>
-
-                    <!-- Petals (6 tepals in lily fashion) -->
-                    <path class="petal" d="M 195,150 Q 180,130 175,100 Q 180,110 185,120 Q 190,135 195,150"/>
-                    <path class="petal" d="M 195,150 Q 210,130 215,100 Q 210,110 205,120 Q 200,135 195,150"/>
-                    <path class="petal" d="M 195,150 Q 165,145 145,130 Q 155,138 165,143 Q 180,148 195,150"/>
-                    <path class="petal" d="M 195,150 Q 225,145 245,130 Q 235,138 225,143 Q 210,148 195,150"/>
-                    <path class="petal" d="M 195,150 Q 190,170 185,195 Q 188,180 191,165 Q 193,157 195,150"/>
-                    <path class="petal" d="M 195,150 Q 200,170 205,195 Q 202,180 199,165 Q 197,157 195,150"/>
-
-                    <!-- Inner petal details -->
-                    <path class="petal-inner" d="M 195,150 Q 185,135 182,115 Q 186,128 190,140 Q 192,145 195,150"/>
-                    <path class="petal-inner" d="M 195,150 Q 205,135 208,115 Q 204,128 200,140 Q 198,145 195,150"/>
-                    <path class="petal-inner" d="M 195,150 Q 193,163 191,180 Q 192,168 194,155 Q 194,152 195,150"/>
-
-                    <!-- Stamens -->
-                    <g class="stamen-group">
-                        <line class="stamen" x1="195" y1="150" x2="190" y2="135" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="190" cy="133" r="2.5"/>
-                        <line class="stamen" x1="195" y1="150" x2="200" y2="135" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="200" cy="133" r="2.5"/>
-                        <line class="stamen" x1="195" y1="150" x2="195" y2="132" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="195" cy="130" r="2.5"/>
-                        <line class="stamen" x1="195" y1="150" x2="185" y2="140" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="185" cy="138" r="2"/>
-                        <line class="stamen" x1="195" y1="150" x2="205" y2="140" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="205" cy="138" r="2"/>
-                    </g>
-                </g>
-
-                <!-- Flower 2 -->
-                <g id="flower2" class="flower">
-                    <path class="stem" d="M 450,420 Q 450,350 450,280 Q 450,220 448,170"/>
-                    <ellipse class="leaf" cx="430" cy="310" rx="25" ry="8" transform="rotate(-40 430 310)"/>
-                    <ellipse class="leaf" cx="470" cy="270" rx="25" ry="8" transform="rotate(35 470 270)"/>
-                    <ellipse class="leaf" cx="425" cy="230" rx="28" ry="9" transform="rotate(-55 425 230)"/>
-                    <circle class="bud" cx="448" cy="160" r="12" fill="var(--petal)"/>
-                    <path class="petal" d="M 448,160 Q 433,140 428,110 Q 433,120 438,130 Q 443,145 448,160"/>
-                    <path class="petal" d="M 448,160 Q 463,140 468,110 Q 463,120 458,130 Q 453,145 448,160"/>
-                    <path class="petal" d="M 448,160 Q 418,155 398,140 Q 408,148 418,153 Q 433,158 448,160"/>
-                    <path class="petal" d="M 448,160 Q 478,155 498,140 Q 488,148 478,153 Q 463,158 448,160"/>
-                    <path class="petal" d="M 448,160 Q 443,180 438,205 Q 441,190 444,175 Q 446,167 448,160"/>
-                    <path class="petal" d="M 448,160 Q 453,180 458,205 Q 455,190 452,175 Q 450,167 448,160"/>
-                    <path class="petal-inner" d="M 448,160 Q 438,145 435,125 Q 439,138 443,150 Q 445,155 448,160"/>
-                    <path class="petal-inner" d="M 448,160 Q 458,145 461,125 Q 457,138 453,150 Q 451,155 448,160"/>
-                    <path class="petal-inner" d="M 448,160 Q 446,173 444,190 Q 445,178 447,165 Q 447,162 448,160"/>
-                    <g class="stamen-group">
-                        <line class="stamen" x1="448" y1="160" x2="443" y2="145" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="443" cy="143" r="2.5"/>
-                        <line class="stamen" x1="448" y1="160" x2="453" y2="145" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="453" cy="143" r="2.5"/>
-                        <line class="stamen" x1="448" y1="160" x2="448" y2="142" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="448" cy="140" r="2.5"/>
-                        <line class="stamen" x1="448" y1="160" x2="438" y2="150" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="438" cy="148" r="2"/>
-                        <line class="stamen" x1="448" y1="160" x2="458" y2="150" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="458" cy="148" r="2"/>
-                    </g>
-                </g>
-
-                <!-- Flower 3 -->
-                <g id="flower3" class="flower">
-                    <path class="stem" d="M 700,420 Q 700,350 700,280 Q 700,215 695,155"/>
-                    <ellipse class="leaf" cx="680" cy="305" rx="25" ry="8" transform="rotate(-45 680 305)"/>
-                    <ellipse class="leaf" cx="720" cy="265" rx="25" ry="8" transform="rotate(32 720 265)"/>
-                    <ellipse class="leaf" cx="675" cy="225" rx="28" ry="9" transform="rotate(-52 675 225)"/>
-                    <circle class="bud" cx="695" cy="145" r="12" fill="var(--petal)"/>
-                    <path class="petal" d="M 695,145 Q 680,125 675,95 Q 680,105 685,115 Q 690,130 695,145"/>
-                    <path class="petal" d="M 695,145 Q 710,125 715,95 Q 710,105 705,115 Q 700,130 695,145"/>
-                    <path class="petal" d="M 695,145 Q 665,140 645,125 Q 655,133 665,138 Q 680,143 695,145"/>
-                    <path class="petal" d="M 695,145 Q 725,140 745,125 Q 735,133 725,138 Q 710,143 695,145"/>
-                    <path class="petal" d="M 695,145 Q 690,165 685,190 Q 688,175 691,160 Q 693,152 695,145"/>
-                    <path class="petal" d="M 695,145 Q 700,165 705,190 Q 702,175 699,160 Q 697,152 695,145"/>
-                    <path class="petal-inner" d="M 695,145 Q 685,130 682,110 Q 686,123 690,135 Q 692,140 695,145"/>
-                    <path class="petal-inner" d="M 695,145 Q 705,130 708,110 Q 704,123 700,135 Q 698,140 695,145"/>
-                    <path class="petal-inner" d="M 695,145 Q 693,158 691,175 Q 692,163 694,150 Q 694,147 695,145"/>
-                    <g class="stamen-group">
-                        <line class="stamen" x1="695" y1="145" x2="690" y2="130" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="690" cy="128" r="2.5"/>
-                        <line class="stamen" x1="695" y1="145" x2="700" y2="130" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="700" cy="128" r="2.5"/>
-                        <line class="stamen" x1="695" y1="145" x2="695" y2="127" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="695" cy="125" r="2.5"/>
-                        <line class="stamen" x1="695" y1="145" x2="685" y2="135" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="685" cy="133" r="2"/>
-                        <line class="stamen" x1="695" y1="145" x2="705" y2="135" stroke="var(--gold)" stroke-width="1.5"/>
-                        <circle class="stamen" cx="705" cy="133" r="2"/>
-                    </g>
-                </g>
-            </svg>
+    <div class="flower flower--1" style="--h:34vmin; --tilt:-3deg; --d:0.2s; --t:1.5s">
+      <div class="stalk">
+        <div class="head">
+          <span class="tepal"        style="--a:0deg"></span>
+          <span class="tepal tepal--inner" style="--a:60deg"></span>
+          <span class="tepal"        style="--a:120deg"></span>
+          <span class="tepal tepal--inner" style="--a:180deg"></span>
+          <span class="tepal"        style="--a:240deg"></span>
+          <span class="tepal tepal--inner" style="--a:300deg"></span>
+          <span class="stamen" style="--a:-28deg"></span>
+          <span class="stamen" style="--a:-14deg"></span>
+          <span class="stamen" style="--a:0deg"></span>
+          <span class="stamen" style="--a:14deg"></span>
+          <span class="stamen" style="--a:28deg"></span>
+          <span class="band"></span>
         </div>
-
-        <p class="message">
-            Que cette période de fêtes vous apporte joie, paix et bonheur.<br>
-            Profitez de ces moments précieux avec vos proches.
-        </p>
+        <span class="stem">
+          <span class="leaf leaf--left"  style="--at:60%"></span>
+          <span class="leaf leaf--right" style="--at:34%"></span>
+        </span>
+      </div>
     </div>
+
+    <div class="flower flower--2" style="--h:26vmin; --tilt:11deg; --d:1s; --t:2.1s">
+      <div class="stalk">
+        <div class="head">
+          <span class="tepal"        style="--a:0deg"></span>
+          <span class="tepal tepal--inner" style="--a:60deg"></span>
+          <span class="tepal"        style="--a:120deg"></span>
+          <span class="tepal tepal--inner" style="--a:180deg"></span>
+          <span class="tepal"        style="--a:240deg"></span>
+          <span class="tepal tepal--inner" style="--a:300deg"></span>
+          <span class="stamen" style="--a:-28deg"></span>
+          <span class="stamen" style="--a:-14deg"></span>
+          <span class="stamen" style="--a:0deg"></span>
+          <span class="stamen" style="--a:14deg"></span>
+          <span class="stamen" style="--a:28deg"></span>
+          <span class="band"></span>
+        </div>
+        <span class="stem">
+          <span class="leaf leaf--right" style="--at:56%"></span>
+          <span class="leaf leaf--left"  style="--at:30%"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="flower flower--3" style="--h:30vmin; --tilt:-13deg; --d:1.7s; --t:2.6s">
+      <div class="stalk">
+        <div class="head">
+          <span class="tepal"        style="--a:0deg"></span>
+          <span class="tepal tepal--inner" style="--a:60deg"></span>
+          <span class="tepal"        style="--a:120deg"></span>
+          <span class="tepal tepal--inner" style="--a:180deg"></span>
+          <span class="tepal"        style="--a:240deg"></span>
+          <span class="tepal tepal--inner" style="--a:300deg"></span>
+          <span class="stamen" style="--a:-28deg"></span>
+          <span class="stamen" style="--a:-14deg"></span>
+          <span class="stamen" style="--a:0deg"></span>
+          <span class="stamen" style="--a:14deg"></span>
+          <span class="stamen" style="--a:28deg"></span>
+          <span class="band"></span>
+        </div>
+        <span class="stem">
+          <span class="leaf leaf--left"  style="--at:64%"></span>
+          <span class="leaf leaf--right" style="--at:38%"></span>
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="./script.js"></script>
 </body>
 </html>
