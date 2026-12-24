@@ -3,29 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Joyeux Noël — Fleurs de lys</title>
-  <meta name="description" content="Carte de Noël animée : des lys éclosent dans la nuit, sous la neige.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital@0;1&display=swap">
-  <style>
-    /* ─── Carte de Noël : lys qui poussent dans la nuit ──────────────────────
-       Divs CSS purs + perspective : tige qui grandit, 6 tépales déployés par
-       rotation autour de leur base, délais échelonnés, lueur floue.
-       Lys : tépales allongés à pointe effilée, 3 internes redressés à barbe
-       dorée, 5 étamines, bandeau d'or héraldique, sur champ bleu de France.
-       ─────────────────────────────────────────────────────────────────────── */
+  <title>Joyeux Noël — Champ de fleurs magique</title>
+  <meta name="description" content="Carte de Noël animée : un voile magique s'ouvre sur un champ de 9 fleurs — hibiscus, lys et tulipes — sous la neige.">
+  <!--
+    ════════════════════════════════════════════════════════════════════════
+    CARTE DE NOËL — UN SEUL FICHIER (HTML + CSS + JS inline, aucun fichier
+    externe). Polices système uniquement, pour fonctionner hors-ligne.
 
+    DÉROULEMENT :
+      1) Voile noir + orbe dorée + étincelles montantes (3 s, ou au toucher)
+      2) Le voile s'ouvre en deux panneaux, jaillissement d'étincelles
+      3) 9 fleurs poussent et s'épanouissent : 3 hibiscus (gauche),
+         3 lys (centre), 3 tulipes (droite)
+      4) Le message « Joyeux Noël » apparaît
+
+    PERSONNALISER : modifier le <header class="voeux"> ci-dessous.
+    AJOUTER UNE FLEUR : copier un bloc .flower et régler
+      --h hauteur de tige · --tilt inclinaison
+      --d délai de pousse · --t délai d'éclosion
+    ════════════════════════════════════════════════════════════════════════
+  -->
+  <style>
+    /* ─── Base ─────────────────────────────────────────────────────────── */
     *,
     *::before,
-    *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      /* nuit héraldique : bleu de France, lys d'argent, or, givre */
       --nuit: #050a1c;
       --nuit-basse: #0d1a3a;
       --lys: #fbfdff;
@@ -36,24 +40,21 @@
       --tige-clair: #5b8f70;
       --texte: #e9eefb;
       --texte-doux: #b9c6e2;
-
       --degrade-lys: linear-gradient(to top, #b9cee6 0%, #ffffff 46%, #fdfbff 100%);
       --degrade-interne: linear-gradient(to top, #d9c48c 0%, #f4ead0 34%, #ffffff 78%);
-
+      --police-titre: "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --police-texte: "EB Garamond", "Palatino Linotype", Palatino, Georgia, serif;
       font-size: clamp(14px, 2.1vmin, 20px);
     }
 
-    html,
-    body {
-      height: 100%;
-    }
+    html, body { height: 100%; }
 
     body {
       position: relative;
       min-height: 100svh;
       background-color: var(--nuit);
       color: var(--texte);
-      font-family: "EB Garamond", Georgia, serif;
+      font-family: var(--police-texte);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -65,22 +66,19 @@
       padding-block: max(24px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-bottom, 0px));
     }
 
-    /* ─── Ciel : étoiles + lueur d'horizon ────────────────────────────────── */
+    /* ─── Ciel : étoiles + lueur d'horizon ─────────────────────────────── */
     .night {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-image:
-        radial-gradient(ellipse 60% 40% at 18% 12%, rgba(255, 255, 255, 0.07), transparent 70%),
-        radial-gradient(ellipse 45% 30% at 82% 22%, rgba(150, 190, 255, 0.09), transparent 70%),
-        radial-gradient(circle at 25% 8%, rgba(255, 255, 255, 0.9) 0 0.9px, transparent 1.6px),
-        radial-gradient(circle at 63% 14%, rgba(255, 255, 255, 0.75) 0 0.8px, transparent 1.5px),
-        radial-gradient(circle at 88% 6%, rgba(255, 255, 255, 0.7) 0 0.9px, transparent 1.6px),
-        radial-gradient(circle at 42% 26%, rgba(230, 189, 99, 0.75) 0 0.8px, transparent 1.5px),
-        radial-gradient(circle at 8% 34%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.4px),
-        radial-gradient(circle at 74% 38%, rgba(255, 255, 255, 0.5) 0 0.7px, transparent 1.4px),
-        radial-gradient(ellipse 130% 70% at 50% 118%, rgba(58, 98, 168, 0.85) 0%, rgba(20, 38, 80, 0.55) 45%, transparent 74%),
+        radial-gradient(ellipse 60% 40% at 18% 12%, rgba(255,255,255,.07), transparent 70%),
+        radial-gradient(ellipse 45% 30% at 82% 22%, rgba(150,190,255,.09), transparent 70%),
+        radial-gradient(circle at 25% 8%, rgba(255,255,255,.9) 0 .9px, transparent 1.6px),
+        radial-gradient(circle at 63% 14%, rgba(255,255,255,.75) 0 .8px, transparent 1.5px),
+        radial-gradient(circle at 88% 6%, rgba(255,255,255,.7) 0 .9px, transparent 1.6px),
+        radial-gradient(circle at 42% 26%, rgba(230,189,99,.75) 0 .8px, transparent 1.5px),
+        radial-gradient(circle at 8% 34%, rgba(255,255,255,.55) 0 .7px, transparent 1.4px),
+        radial-gradient(circle at 74% 38%, rgba(255,255,255,.5) 0 .7px, transparent 1.4px),
+        radial-gradient(ellipse 130% 70% at 50% 118%, rgba(58,98,168,.85) 0%, rgba(20,38,80,.55) 45%, transparent 74%),
         linear-gradient(to bottom, var(--nuit) 0%, var(--nuit-basse) 62%, #16294f 100%);
       background-size:
         100% 100%, 100% 100%,
@@ -88,463 +86,432 @@
         22vmax 22vmax, 30vmax 30vmax, 25vmax 25vmax,
         100% 100%, 100% 100%;
     }
-
-    /* reflet doré du sol enneigé */
     .night::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: -6vmin;
-      transform: translateX(-50%);
-      width: 130vw;
-      height: 22vmin;
+      content: ""; position: absolute; left: 50%; bottom: -6vmin;
+      transform: translateX(-50%); width: 130vw; height: 22vmin;
       border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-      background: radial-gradient(ellipse at 50% 100%, rgba(230, 189, 99, 0.16), rgba(214, 231, 255, 0.09) 40%, transparent 70%);
-      filter: blur(0.6vmin);
+      background: radial-gradient(ellipse at 50% 100%, rgba(230,189,99,.16), rgba(214,231,255,.09) 40%, transparent 70%);
+      filter: blur(.6vmin);
     }
 
-    /* ─── Neige ───────────────────────────────────────────────────────────── */
-    .neige {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
+    /* ─── Neige ────────────────────────────────────────────────────────── */
+    .neige { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
     .flake {
-      position: absolute;
-      top: -8vh;
-      width: var(--s);
-      height: var(--s);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 calc(var(--s) * 1.6) rgba(220, 235, 255, 0.5);
+      position: absolute; top: -8vh; width: var(--s); height: var(--s);
+      border-radius: 50%; background: rgba(255,255,255,.85);
+      box-shadow: 0 0 calc(var(--s) * 1.6) rgba(220,235,255,.5);
       animation: chute var(--duree) linear var(--debut) infinite;
     }
-
     @keyframes chute {
-      0% {
-        transform: translate3d(0, 0, 0);
-        opacity: 0;
-      }
-      8% {
-        opacity: var(--opacite, 0.85);
-      }
-      100% {
-        transform: translate3d(var(--derive, 4vw), 112vh, 0);
-        opacity: 0.15;
-      }
+      0%   { transform: translate3d(0,0,0); opacity: 0; }
+      8%   { opacity: var(--opacite, .85); }
+      100% { transform: translate3d(var(--derive, 4vw), 112vh, 0); opacity: .15; }
     }
 
-    /* ─── Vœux ────────────────────────────────────────────────────────────── */
-    .voeux {
-      position: relative;
-      z-index: 20;
-      margin-top: auto;
-      text-align: center;
-      padding-block: 2rem;
-    }
-
+    /* ─── Vœux ─────────────────────────────────────────────────────────── */
+    .voeux { position: relative; z-index: 20; margin-top: auto; text-align: center; padding-block: 2rem; }
     .voeux__titre {
-      font-family: "Cinzel", Georgia, serif;
-      font-weight: 600;
+      font-family: var(--police-titre); font-weight: 600;
       font-size: clamp(2rem, 8.5vmin, 4.2rem);
-      letter-spacing: 0.06em;
-      line-height: 1.05;
-      color: var(--or-clair);
-      text-shadow: 0 0 3rem rgba(230, 189, 99, 0.28), 0 1px 0 rgba(0, 0, 0, 0.4);
-      text-wrap: balance;
-      opacity: 0;
-      animation: apparaitre 1.6s ease-out 0.6s forwards;
+      letter-spacing: .06em; line-height: 1.05; color: var(--or-clair);
+      text-shadow: 0 0 3rem rgba(230,189,99,.28), 0 1px 0 rgba(0,0,0,.4);
+      text-wrap: balance; opacity: 0;
+      animation: apparaitre 1.6s ease-out 5s forwards;
     }
-
     .voeux__mot {
-      margin-top: 0.9rem;
-      font-style: italic;
-      font-size: clamp(1rem, 3.4vmin, 1.35rem);
-      line-height: 1.7;
-      color: var(--texte-doux);
-      max-width: 34ch;
-      margin-inline: auto;
-      opacity: 0;
-      animation: apparaitre 1.8s ease-out 3.4s forwards;
+      margin-top: .9rem; font-style: italic;
+      font-size: clamp(1rem, 3.4vmin, 1.35rem); line-height: 1.7;
+      color: var(--texte-doux); max-width: 34ch; margin-inline: auto;
+      opacity: 0; animation: apparaitre 1.8s ease-out 6.6s forwards;
     }
-
     @keyframes apparaitre {
-      from {
-        opacity: 0;
-        transform: translateY(1.2rem);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
+      from { opacity: 0; transform: translateY(1.2rem); }
+      to   { opacity: 1; transform: none; }
     }
 
-    /* ─── Plate-bande ─────────────────────────────────────────────────────── */
+    /* ─── Plate-bande : 9 fleurs ───────────────────────────────────────── */
     .flowers {
-      position: relative;
-      z-index: 10;
-      flex: none;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 9vmin;
-      height: 46vmin;
+      position: relative; z-index: 10; flex: none;
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 1.5vmin; height: 44vmin; width: 100%; padding-inline: 2vmin;
     }
-
     .flower {
-      position: relative;
-      width: 0;
-      height: var(--h, 30vmin);
-      transform-origin: bottom center;
-      transform: rotate(var(--tilt, 0deg));
+      position: relative; flex: none; width: 11vmin; height: var(--h, 30vmin);
+      transform-origin: bottom center; transform: rotate(var(--tilt, 0deg));
     }
-
     .stalk {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       animation: balancement 7s ease-in-out var(--t, 1.5s) infinite alternate;
+    }
+    @keyframes balancement {
+      from { transform: rotate(-1.6deg) translateX(-.3vmin); }
+      to   { transform: rotate(1.9deg) translateX(.3vmin); }
     }
 
     /* Tige : pousse depuis le sol */
     .stem {
-      position: absolute;
-      bottom: 0;
-      left: -0.65vmin;
-      width: 1.3vmin;
-      height: 100%;
+      position: absolute; bottom: 0; left: calc(50% - .45vmin); width: .9vmin; height: 100%;
       border-radius: 45% 55% 40% 60% / 6px 6px 3px 3px;
       background-image: linear-gradient(to top, #2c4d3e, var(--tige) 45%, var(--tige-clair));
-      box-shadow: 0 0 1.4vmin rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 1.4vmin rgba(0,0,0,.45);
       transform-origin: bottom center;
-      animation: pousser var(--pd, 1.5s) cubic-bezier(0.25, 0.8, 0.35, 1) var(--d, 0.2s) backwards;
+      animation: pousser var(--pd, 1.5s) cubic-bezier(.25,.8,.35,1) var(--d, .2s) backwards;
     }
-
-    /* hampe renflée au sommet */
-    .stem::after {
-      content: "";
-      position: absolute;
-      top: -1.4vmin;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2.4vmin;
-      height: 5vmin;
+    .stem::after { /* hampe renflée au sommet */
+      content: ""; position: absolute; top: -.9vmin; left: 50%;
+      transform: translateX(-50%); width: 1.5vmin; height: 3vmin;
       border-radius: 50% 50% 42% 42% / 62% 62% 38% 38%;
       background-image: linear-gradient(to top, var(--tige) 0%, #6f9c7c 100%);
     }
-
-    @keyframes pousser {
-      from {
-        transform: scaleY(0);
-      }
-      to {
-        transform: scaleY(1);
-      }
-    }
+    @keyframes pousser { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
     /* Feuilles sur la hampe */
     .leaf {
-      position: absolute;
-      bottom: var(--at, 50%);
-      width: 13vmin;
-      height: 3.1vmin;
+      position: absolute; bottom: var(--at, 50%); width: 5vmin; height: 1.6vmin;
       border-radius: 60% 40% 55% 45% / 90% 90% 10% 10%;
       background-image: linear-gradient(100deg, #2f5546 0%, var(--tige-clair) 70%, #7fab8c 100%);
-      box-shadow: inset 0 0.3vmin 0.7vmin rgba(255, 255, 255, 0.16);
-      opacity: 0.94;
+      box-shadow: inset 0 0 .3vmin .7vmin rgba(255,255,255,.16); opacity: .94;
     }
-
     .leaf--left {
-      right: 0.35vmin;
-      transform-origin: 100% 50%;
-      transform: rotate(-38deg);
-      animation: feuille-gauche 1s ease-out calc(var(--d, 0.2s) + 1.05s) backwards;
+      right: .35vmin; transform-origin: 100% 50%; transform: rotate(-38deg);
+      animation: feuille-gauche 1s ease-out calc(var(--d, .2s) + 1.05s) backwards;
     }
-
     .leaf--right {
-      left: 0.35vmin;
-      transform-origin: 0% 50%;
-      transform: rotate(38deg) scaleX(-1);
-      animation: feuille-droite 1s ease-out calc(var(--d, 0.2s) + 1.3s) backwards;
+      left: .35vmin; transform-origin: 0% 50%; transform: rotate(38deg) scaleX(-1);
+      animation: feuille-droite 1s ease-out calc(var(--d, .2s) + 1.3s) backwards;
     }
-
     @keyframes feuille-gauche {
-      from {
-        transform: rotate(-6deg) scale(0.08);
-        opacity: 0;
-      }
-      to {
-        transform: rotate(-38deg) scale(1);
-        opacity: 0.94;
-      }
+      from { transform: rotate(-6deg) scale(.08); opacity: 0; }
+      to   { transform: rotate(-38deg) scale(1); opacity: .94; }
     }
-
     @keyframes feuille-droite {
-      from {
-        transform: rotate(6deg) scaleX(-0.08) scaleY(0.08);
-        opacity: 0;
-      }
-      to {
-        transform: rotate(38deg) scaleX(-1) scaleY(1);
-        opacity: 0.94;
-      }
+      from { transform: rotate(6deg) scaleX(-.08) scaleY(.08); opacity: 0; }
+      to   { transform: rotate(38deg) scaleX(-1) scaleY(1); opacity: .94; }
+    }
+    /* Longue feuille dressée (tulipes) */
+    .feuille-longue {
+      position: absolute; bottom: 0; left: -.7vmin; width: 2vmin; height: 8.5vmin;
+      border-radius: 50% 50% 50% 50% / 82% 82% 18% 18%;
+      background-image: linear-gradient(to top, #2f5546, var(--tige-clair) 70%, #7fab8c);
+      transform-origin: 50% 100%; transform: rotate(-22deg); opacity: 0;
+      animation: feuille-longue 1.1s ease-out calc(var(--d, .2s) + .85s) backwards;
+    }
+    @keyframes feuille-longue {
+      from { transform: rotate(-4deg) scaleY(.08); opacity: 0; }
+      to   { transform: rotate(-22deg) scaleY(1); opacity: .96; }
     }
 
-    /* ─── La fleur ────────────────────────────────────────────────────────── */
+    /* ─── La tête de fleur (commun) ───────────────────────────────────── */
     .head {
-      position: absolute;
-      top: -1.2vmin;
-      left: 0;
-      width: 0;
-      height: 0;
+      position: absolute; top: -1.2vmin; left: 50%; width: 0; height: 0;
       transform-origin: bottom center;
     }
-
-    /* les 6 tépales rayonnent depuis ce point */
-    .head::before {
-      content: "";
-      position: absolute;
-      left: -4vmin;
-      bottom: -1vmin;
-      width: 8vmin;
-      height: 8vmin;
-      border-radius: 50%;
-      background: var(--or);
-      filter: blur(7vmin);
-      opacity: 0;
+    .head::before { /* lueur floue derrière la fleur */
+      content: ""; position: absolute; left: -2vmin; bottom: -.4vmin;
+      width: 4vmin; height: 4vmin; border-radius: 50%;
+      filter: blur(3.5vmin); opacity: 0;
       animation: lueur 2.4s ease-out var(--t, 1.5s) forwards;
     }
+    @keyframes lueur { to { opacity: .5; } }
 
-    @keyframes lueur {
-      to {
-        opacity: 0.5;
-      }
+    /* Pétales (hibiscus + tulipes) : base commune */
+    .hibiscus .petal,
+    .tulip .petal {
+      position: absolute; bottom: 0; transform-origin: 50% 100%;
+      opacity: 0;
+      animation: epanouir var(--bd, 1.35s) cubic-bezier(.2,.85,.3,1.06) var(--t, 1.5s) forwards;
+    }
+    @keyframes epanouir {
+      0%   { transform: rotate(var(--a, 0deg)) scale(.08,.05); opacity: 0; }
+      22%  { opacity: .75; }
+      55%  { transform: rotate(calc(var(--a, 0deg) + 9deg)) scale(.72,.66); opacity: .95; }
+      100% { transform: rotate(var(--a, 0deg)) scale(1,1); opacity: .97; }
+    }
+    /* Décalage d'éclosion pétale par pétale */
+    .hibiscus .petal:nth-of-type(2) { animation-delay: calc(var(--t) + .10s); }
+    .hibiscus .petal:nth-of-type(3) { animation-delay: calc(var(--t) + .20s); }
+    .hibiscus .petal:nth-of-type(4) { animation-delay: calc(var(--t) + .30s); }
+    .hibiscus .petal:nth-of-type(5) { animation-delay: calc(var(--t) + .40s); }
+    .tulip .petal:nth-of-type(2) { animation-delay: calc(var(--t) + .08s); }
+    .tulip .petal:nth-of-type(3) { animation-delay: calc(var(--t) + .16s); }
+    .tulip .petal:nth-of-type(4) { animation-delay: calc(var(--t) + .24s); }
+    .tulip .petal:nth-of-type(5) { animation-delay: calc(var(--t) + .32s); }
+
+    /* ═══ HIBISCUS (gauche) : 5 pétales larges + colonne d'étamines ═══ */
+    .hibiscus .head::before { background: #ff4d6d; }
+    .hibiscus--2 .head::before { background: #ff7b54; }
+    .hibiscus--3 .head::before { background: #c9184a; }
+    .hibiscus .petal {
+      left: -1.9vmin; width: 3.8vmin; height: 5.5vmin;
+      border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+      box-shadow: inset 0 0 2vmin rgba(255,255,255,.35);
+    }
+    .hibiscus--1 .petal { background-image: linear-gradient(to top, #c9184a 0%, #ff4d6d 42%, #ff8fa3 76%, #ffd6dd 100%); }
+    .hibiscus--2 .petal { background-image: linear-gradient(to top, #e85d04 0%, #ff7b54 42%, #ffa07a 76%, #ffe5d9 100%); }
+    .hibiscus--3 .petal { background-image: linear-gradient(to top, #8338ec 0%, #c9184a 45%, #ff70a6 78%, #ffd6e0 100%); }
+    /* Cœur jaune au centre */
+    .hibiscus .head::after {
+      content: ""; position: absolute; left: -.75vmin; bottom: .25vmin;
+      width: 1.5vmin; height: 1.5vmin; border-radius: 50%;
+      background: radial-gradient(circle, #fff3b0 0%, #ffb703 60%, rgba(255,143,163,.3) 100%);
+      box-shadow: 0 0 2vmin rgba(255,200,0,.55);
+      opacity: 0; z-index: 8;
+      animation: gorge 1s ease-out calc(var(--t, 1.5s) + .4s) forwards;
+    }
+    /* Colonne d'étamines saillante, surmontée d'anthères dorées */
+    .hibiscus .colonne {
+      position: absolute; bottom: 0; left: -.25vmin; width: .45vmin; height: 4.2vmin;
+      border-radius: 40%; transform-origin: 50% 100%; transform: rotate(16deg);
+      background-image: linear-gradient(to top, #ff8fa3, #ffd166);
+      opacity: 0; z-index: 9;
+      animation: colonne 1s ease-out calc(var(--t, 1.5s) + .7s) forwards;
+    }
+    .hibiscus .colonne::after {
+      content: ""; position: absolute; top: -.7vmin; left: 50%;
+      transform: translateX(-50%); width: 1.5vmin; height: 1vmin; border-radius: 50%;
+      background-image:
+        radial-gradient(circle, #ffe66d 0 18%, transparent 22%),
+        radial-gradient(circle, #ffe66d 0 18%, transparent 22%),
+        radial-gradient(circle, #ffe66d 0 18%, transparent 22%),
+        radial-gradient(circle, #ffb703 0 18%, transparent 22%),
+        radial-gradient(circle, #ffb703 0 18%, transparent 22%);
+      background-size: 38% 55%, 38% 55%, 38% 55%, 38% 55%, 38% 55%;
+      background-position: 0 0, 100% 0, 50% 100%, 25% 55%, 75% 55%;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 0 .6vmin rgba(255,200,0,.8));
+    }
+    @keyframes colonne {
+      from { transform: rotate(16deg) scale(.1); opacity: 0; }
+      to   { transform: rotate(16deg) scale(1); opacity: 1; }
     }
 
-    .tepal {
-      position: absolute;
-      bottom: 0;
-      left: -3.5vmin;
-      width: 7vmin;
-      height: 17vmin;
+    /* ═══ LYS (centre) : 6 tépales, barbe dorée, étamines, bandeau ═══ */
+    .lily .head::before { background: var(--or); }
+    .lily .tepal {
+      position: absolute; bottom: 0; left: -1.2vmin; width: 2.4vmin; height: 6vmin;
       transform-origin: 50% 100%;
       clip-path: polygon(50% 100%, 97% 66%, 84% 24%, 50% 0%, 16% 24%, 3% 66%);
       background-image: var(--degrade-lys);
-      box-shadow: inset 0 0 2vmin rgba(160, 185, 215, 0.5);
+      box-shadow: inset 0 0 2vmin rgba(160,185,215,.5);
       opacity: 0;
-      animation: epanouir var(--bd, 1.35s) cubic-bezier(0.2, 0.85, 0.3, 1.06) var(--t, 1.5s) forwards;
+      animation: epanouir var(--bd, 1.35s) cubic-bezier(.2,.85,.3,1.06) var(--t, 1.5s) forwards;
     }
-
-    /* les 3 tépales internes, plus courts et plus redressés, barbe dorée */
-    .tepal--inner {
-      left: -3vmin;
-      width: 6vmin;
-      height: 14.5vmin;
-      z-index: 4;
+    .lily .tepal--inner {
+      left: -1vmin; width: 2vmin; height: 5vmin; z-index: 4;
       background-image: var(--degrade-interne);
       clip-path: polygon(50% 100%, 100% 58%, 78% 16%, 50% 0%, 22% 16%, 0% 58%);
     }
-
-    .tepal--inner::before {
-      content: "";
-      position: absolute;
-      left: 28%;
-      top: 42%;
-      width: 44%;
-      height: 34%;
+    .lily .tepal--inner::before {
+      content: ""; position: absolute; left: 28%; top: 42%; width: 44%; height: 34%;
       border-radius: 50%;
       background-image:
-        radial-gradient(circle, rgba(214, 163, 62, 0.9) 0 22%, transparent 26%),
-        radial-gradient(circle, rgba(214, 163, 62, 0.75) 0 22%, transparent 26%),
-        radial-gradient(circle, rgba(214, 163, 62, 0.75) 0 22%, transparent 26%);
+        radial-gradient(circle, rgba(214,163,62,.9) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(214,163,62,.75) 0 22%, transparent 26%),
+        radial-gradient(circle, rgba(214,163,62,.75) 0 22%, transparent 26%);
       background-size: 34% 34%, 34% 34%, 34% 34%;
       background-position: 0 0, 100% 0, 50% 100%;
-      background-repeat: no-repeat;
-      filter: blur(0.15vmin);
+      background-repeat: no-repeat; filter: blur(.15vmin);
     }
-
-    @keyframes epanouir {
-      0% {
-        transform: rotate(var(--a, 0deg)) scale(0.08, 0.05);
-        opacity: 0;
-      }
-      22% {
-        opacity: 0.75;
-      }
-      55% {
-        transform: rotate(calc(var(--a, 0deg) + 9deg)) scale(0.72, 0.66);
-        opacity: 0.95;
-      }
-      100% {
-        transform: rotate(var(--a, 0deg)) scale(1, 1);
-        opacity: 0.97;
-      }
-    }
-
-    /* Étamines : filet d'or surmonté d'une anthère */
-    .stamen {
-      position: absolute;
-      bottom: 0;
-      left: -0.22vmin;
-      width: 0.44vmin;
-      height: 9.2vmin;
-      border-radius: 40%;
-      transform-origin: 50% 100%;
-      transform: rotate(var(--a, 0deg));
+    .lily .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + .12s); }
+    .lily .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + .24s); }
+    .lily .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + .36s); }
+    .lily .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + .48s); }
+    .lily .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + .60s); }
+    /* Étamines d'or */
+    .lily .stamen {
+      position: absolute; bottom: 0; left: -.13vmin; width: .25vmin; height: 3.2vmin;
+      border-radius: 40%; transform-origin: 50% 100%; transform: rotate(var(--a, 0deg));
       background-image: linear-gradient(to top, var(--or) 0%, var(--or-clair) 82%);
-      opacity: 0;
-      animation: etamines 1.1s ease-out calc(var(--t, 1.5s) + 0.75s) forwards;
-      z-index: 8;
+      opacity: 0; z-index: 8;
+      animation: etamines 1.1s ease-out calc(var(--t, 1.5s) + .75s) forwards;
     }
-
-    .stamen::after {
-      content: "";
-      position: absolute;
-      top: -0.9vmin;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 1.5vmin;
-      height: 2.1vmin;
+    .lily .stamen::after {
+      content: ""; position: absolute; top: -.5vmin; left: 50%;
+      transform: translateX(-50%); width: .55vmin; height: .8vmin;
       border-radius: 45% / 60%;
       background-image: linear-gradient(to top, #a56d1d, #e8b45a 60%, #f7dc9c);
-      box-shadow: 0 0 1vmin rgba(230, 189, 99, 0.75);
+      box-shadow: 0 0 1vmin rgba(230,189,99,.75);
     }
-
     @keyframes etamines {
-      0% {
-        transform: rotate(var(--a, 0deg)) scale(0.15, 0.1);
-        opacity: 0;
-      }
-      to {
-        transform: rotate(calc(var(--a, 0deg) * 1.35)) scale(1, 1);
-        opacity: 0.98;
-      }
+      0% { transform: rotate(var(--a, 0deg)) scale(.15,.1); opacity: 0; }
+      to { transform: rotate(calc(var(--a, 0deg) * 1.35)) scale(1,1); opacity: .98; }
     }
-
-    /* Bandeau d'or héraldique (le « nuage » de la fleur de lys) sous la
-       couronne, avec ses barbes latérales en pointillé */
-    .band {
-      position: absolute;
-      left: -4.1vmin;
-      bottom: 0.4vmin;
-      width: 8.2vmin;
-      height: 2.6vmin;
+    /* Bandeau d'or héraldique sous la couronne */
+    .lily .band {
+      position: absolute; left: -1.45vmin; bottom: .15vmin; width: 2.9vmin; height: .95vmin;
       border-radius: 50% 50% 46% 46% / 78% 78% 30% 30%;
       background-image: linear-gradient(to bottom, #9a6f22 0%, var(--or) 42%, var(--or-clair) 74%, #b98d38 100%);
       box-shadow:
-        inset 0 0.35vmin 0.5vmin rgba(255, 255, 255, 0.5),
-        -4.7vmin 1.5vmin 0 -0.95vmin var(--or),
-        4.7vmin 1.5vmin 0 -0.95vmin var(--or),
-        -3.3vmin 2.7vmin 0 -1.15vmin #d9ac50,
-        3.3vmin 2.7vmin 0 -1.15vmin #d9ac50;
-      z-index: 1;
-      opacity: 0;
-      animation: bandeau 0.9s ease-out calc(var(--t, 1.5s) + 0.15s) forwards;
+        inset 0 .35vmin .5vmin rgba(255,255,255,.5),
+        -1.65vmin .5vmin 0 -.35vmin var(--or),
+         1.65vmin .5vmin 0 -.35vmin var(--or),
+        -1.15vmin .95vmin 0 -.4vmin #d9ac50,
+         1.15vmin .95vmin 0 -.4vmin #d9ac50;
+      z-index: 1; opacity: 0;
+      animation: bandeau .9s ease-out calc(var(--t, 1.5s) + .15s) forwards;
     }
-
-    @keyframes bandeau {
-      from {
-        transform: scaleX(0.2);
-        opacity: 0;
-      }
-      to {
-        transform: scaleX(1);
-        opacity: 1;
-      }
-    }
-
+    @keyframes bandeau { from { transform: scaleX(.2); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
     /* Gorge claire au centre de la couronne */
-    .head::after {
-      content: "";
-      position: absolute;
-      left: -1.7vmin;
-      bottom: 1.4vmin;
-      width: 3.4vmin;
-      height: 3.4vmin;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fffdf4 0%, #f2e3c0 55%, rgba(230, 189, 99, 0.2) 100%);
-      box-shadow: 0 0 2vmin rgba(255, 250, 230, 0.7);
+    .lily .head::after {
+      content: ""; position: absolute; left: -.6vmin; bottom: .5vmin;
+      width: 1.2vmin; height: 1.2vmin; border-radius: 50%;
+      background: radial-gradient(circle, #fffdf4 0%, #f2e3c0 55%, rgba(230,189,99,.2) 100%);
+      box-shadow: 0 0 2vmin rgba(255,250,230,.7);
+      opacity: 0; z-index: 12;
+      animation: gorge 1.2s ease-out calc(var(--t, 1.5s) + .5s) forwards;
+    }
+    @keyframes gorge { to { opacity: .95; } }
+
+    /* ═══ TULIPES (droite) : coupe de 5 pétales pointus ═══ */
+    .tulip .head::before { background: #e85d04; }
+    .tulip--2 .head::before { background: #ffb703; }
+    .tulip--3 .head::before { background: #7209b7; }
+    .tulip .petal {
+      left: -1.6vmin; width: 3.2vmin; height: 6vmin;
+      clip-path: polygon(50% 100%, 94% 48%, 80% 14%, 50% 0%, 20% 14%, 6% 48%);
+    }
+    .tulip .petal--inner {
+      left: -1.4vmin; width: 2.8vmin; height: 5.2vmin; z-index: 4;
+    }
+    .tulip .petal--center { z-index: 5; height: 6.4vmin; }
+    .tulip--1 .petal { background-image: linear-gradient(to top, #9d0208 0%, #dc2f02 42%, #e85d04 74%, #ffba08 100%); }
+    .tulip--1 .petal--inner { background-image: linear-gradient(to top, #9d0208 0%, #e85d04 55%, #ffd166 100%); }
+    .tulip--2 .petal { background-image: linear-gradient(to top, #f48c06 0%, #ffb703 45%, #ffd166 78%, #fff3b0 100%); }
+    .tulip--2 .petal--inner { background-image: linear-gradient(to top, #f48c06 0%, #ffd166 60%, #fff8dc 100%); }
+    .tulip--3 .petal { background-image: linear-gradient(to top, #3c096c 0%, #7209b7 42%, #b5179e 76%, #f72585 100%); }
+    .tulip--3 .petal--inner { background-image: linear-gradient(to top, #3c096c 0%, #7209b7 55%, #f72585 100%); }
+    .tulip .head::after { /* pointe lumineuse au cœur de la coupe */
+      content: ""; position: absolute; left: -.5vmin; bottom: 1vmin;
+      width: 1vmin; height: 1vmin; border-radius: 50%;
+      background: radial-gradient(circle, #fffdf4 0%, rgba(247,227,179,.55) 60%, transparent 100%);
+      opacity: 0; z-index: 6;
+      animation: gorge 1.1s ease-out calc(var(--t, 1.5s) + .45s) forwards;
+    }
+
+    /* ─── VOILE MAGIQUE (ouverture) ───────────────────────────────────── */
+    .voile { position: fixed; inset: 0; z-index: 100; cursor: pointer; }
+    .voile__panneau {
+      position: absolute; top: 0; bottom: 0; width: 50.5%;
+      background: radial-gradient(ellipse at center, #0d1530 0%, #050a1c 55%, #000 100%);
+      transition: transform 1.9s cubic-bezier(.76,0,.24,1) .2s;
+    }
+    .voile__panneau--gauche {
+      left: 0; border-right: 1px solid rgba(230,189,99,.45);
+      box-shadow: 12px 0 40px rgba(0,0,0,.8);
+    }
+    .voile__panneau--droite {
+      right: 0; border-left: 1px solid rgba(230,189,99,.45);
+      box-shadow: -12px 0 40px rgba(0,0,0,.8);
+    }
+    body.ouvert .voile__panneau--gauche { transform: translateX(-102%); }
+    body.ouvert .voile__panneau--droite { transform: translateX(102%); }
+    .voile__centre {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1.2rem; text-align: center; padding: 2rem;
+      transition: opacity .6s ease, transform .8s ease;
+    }
+    body.ouvert .voile__centre { opacity: 0; transform: scale(1.25); }
+    .voile__orbe {
+      position: relative; width: 16vmin; height: 16vmin; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffdf4 0%, #f7e3b3 38%, #e6bd63 68%, rgba(230,189,99,.15) 100%);
+      box-shadow: 0 0 6vmin rgba(230,189,99,.65), 0 0 14vmin rgba(230,189,99,.35);
+      animation: pulse 2.2s ease-in-out infinite alternate;
+    }
+    .voile__orbe::before,
+    .voile__orbe::after {
+      content: ""; position: absolute; inset: -18%; border-radius: 50%;
+      border: 1px solid rgba(230,189,99,.5);
+      animation: anneau 2.8s ease-out infinite;
+    }
+    .voile__orbe::after { animation-delay: 1.4s; }
+    @keyframes pulse { from { transform: scale(.92); } to { transform: scale(1.05); } }
+    @keyframes anneau { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+    .voile__texte {
+      font-family: var(--police-titre); color: var(--or-clair);
+      font-size: clamp(1.2rem, 4vmin, 1.8rem); letter-spacing: .08em;
+      text-shadow: 0 0 2rem rgba(230,189,99,.35);
+    }
+    .voile__indice {
+      color: var(--texte-doux); font-style: italic;
+      animation: clignote 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes clignote { from { opacity: .45; } to { opacity: 1; } }
+    /* Flash lumineux à l'ouverture */
+    .voile::after {
+      content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      background: radial-gradient(circle at 50% 52%, rgba(255,250,230,.95), rgba(247,227,179,.35) 38%, transparent 70%);
       opacity: 0;
-      z-index: 12;
-      animation: gorge 1.2s ease-out calc(var(--t, 1.5s) + 0.5s) forwards;
+    }
+    body.ouvert .voile::after { animation: flash 1.1s ease-out .15s forwards; }
+    @keyframes flash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+    /* Étincelles montantes dans le voile */
+    .voile__etincelles { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+    .etincelle {
+      position: absolute; bottom: -3vh; width: var(--s); height: var(--s);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8dc 0%, #f7e3b3 45%, rgba(230,189,99,0) 72%);
+      box-shadow: 0 0 1vmin rgba(230,189,99,.8); opacity: 0;
+      animation: montee var(--duree) linear var(--debut) infinite;
+    }
+    @keyframes montee {
+      0%   { transform: translate(0,0) scale(.5); opacity: 0; }
+      12%  { opacity: 1; }
+      85%  { opacity: .85; }
+      100% { transform: translate(var(--derive), -108vh) scale(1.15); opacity: 0; }
     }
 
-    @keyframes gorge {
-      to {
-        opacity: 0.95;
-      }
+    /* Jaillissement d'étincelles à l'ouverture */
+    .etincelles { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+    .jaillissement {
+      position: absolute; left: 50%; top: 52%; width: var(--s); height: var(--s);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffdf4 0%, #f7e3b3 40%, rgba(230,189,99,0) 70%);
+      box-shadow: 0 0 1.2vmin rgba(230,189,99,.9); opacity: 0;
+      animation: explosion var(--duree) cubic-bezier(.12,.8,.3,1) var(--debut) both;
+    }
+    @keyframes explosion {
+      0%   { transform: translate(-50%,-50%) scale(.3); opacity: 1; }
+      70%  { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0); opacity: 0; }
     }
 
-    @keyframes balancement {
-      from {
-        transform: rotate(-1.6deg) translateX(-0.3vmin);
-      }
-      to {
-        transform: rotate(1.9deg) translateX(0.3vmin);
-      }
+    /* Bouton rejouer (discret, après l'ouverture) */
+    .rejouer {
+      position: fixed; right: 14px; bottom: 14px; z-index: 30;
+      background: rgba(5,10,28,.55); color: var(--or-clair);
+      border: 1px solid rgba(230,189,99,.45); border-radius: 999px;
+      padding: .45rem .9rem; font-family: inherit; font-size: .85rem; cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity 1s ease 7.5s;
+      backdrop-filter: blur(4px);
     }
+    body.ouvert .rejouer { opacity: 1; pointer-events: auto; }
+    .rejouer:hover { background: rgba(230,189,99,.18); }
 
-    /* Chaque lys ouvre ses tépales avec un léger décalage */
-    .flower--1 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.12s); }
-    .flower--1 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.24s); }
-    .flower--1 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.36s); }
-    .flower--1 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.48s); }
-    .flower--1 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 0.60s); }
-
-    .flower--2 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.10s); }
-    .flower--2 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.22s); }
-    .flower--2 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.30s); }
-    .flower--2 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.42s); }
-    .flower--2 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 0.55s); }
-
-    .flower--3 .tepal:nth-of-type(2) { animation-delay: calc(var(--t) + 0.14s); }
-    .flower--3 .tepal:nth-of-type(3) { animation-delay: calc(var(--t) + 0.26s); }
-    .flower--3 .tepal:nth-of-type(4) { animation-delay: calc(var(--t) + 0.34s); }
-    .flower--3 .tepal:nth-of-type(5) { animation-delay: calc(var(--t) + 0.46s); }
-    .flower--3 .tepal:nth-of-type(6) { animation-delay: calc(var(--t) + 0.58s); }
-
-    /* ─── Responsive ──────────────────────────────────────────────────────── */
-    @media (max-width: 640px) {
-      .flowers {
-        gap: 7vmin;
-        height: 40vmin;
-      }
-
-      .tepal {
-        height: 15vmin;
-      }
-
-      .tepal--inner {
-        height: 12.5vmin;
-      }
+    /* ─── Responsive ───────────────────────────────────────────────────── */
+    @media (orientation: portrait) {
+      /* en portrait, 1vmin = 1vw : on réduit tout le champ pour qu'il tienne en largeur */
+      .flowers { gap: 1.5vmin; transform: scale(.85); transform-origin: bottom center; }
     }
-
+    @media (max-width: 720px) {
+      .flowers { gap: 1.2vmin; transform: scale(.8); transform-origin: bottom center; }
+    }
+    @media (max-width: 480px) {
+      .flowers { gap: 1vmin; transform: scale(.62); }
+    }
     @media (max-height: 560px) {
-      .voeux {
-        padding-block: 0.8rem;
-      }
-
-      .flowers {
-        height: 34vmin;
-      }
+      .voeux { padding-block: .8rem; }
+      .flowers { height: 34vmin; }
     }
 
-    /* ─── Accessibilité : pas de mouvement inutile ────────────────────────── */
+    /* ─── Accessibilité : pas de mouvement inutile ─────────────────────── */
     @media (prefers-reduced-motion: reduce) {
-      .flake {
-        animation-duration: 60s;
-      }
-
-      .stalk {
-        animation: none;
-      }
-
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.001ms !important;
+      .voile, .etincelle, .jaillissement { display: none; }
+      .flake { animation-duration: 60s; }
+      .stalk { animation: none; }
+      .rejouer { transition: none; }
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
         animation-delay: 0ms !important;
         animation-iteration-count: 1 !important;
         transition: none !important;
@@ -552,9 +519,11 @@
     }
   </style>
 </head>
+
 <body>
   <div class="night" aria-hidden="true"></div>
   <div class="neige" id="neige" aria-hidden="true"></div>
+  <div class="etincelles" id="etincelles" aria-hidden="true"></div>
 
   <!-- ═══ MESSAGE PERSONNALISABLE : les 2 lignes ci-dessous ═══ -->
   <header class="voeux">
@@ -565,10 +534,60 @@
 
   <div class="flowers" aria-hidden="true">
 
-    <!-- ═══ AJOUTER UN LYS : copier un bloc .flower entier, puis régler
-         --h hauteur de tige · --tilt inclinaison
-         --d délai de pousse · --t délai d'éclosion ═══ -->
-    <div class="flower flower--1" style="--h:34vmin; --tilt:-3deg; --d:0.2s; --t:1.5s">
+    <!-- ═══ 3 HIBISCUS — à gauche ═══ -->
+    <div class="flower hibiscus hibiscus--1" style="--h:26vmin; --tilt:-3deg; --d:3.1s; --t:3.8s">
+      <div class="stalk">
+        <span class="stem">
+          <span class="leaf leaf--left"  style="--at:58%"></span>
+          <span class="leaf leaf--right" style="--at:32%"></span>
+        </span>
+        <div class="head">
+          <span class="petal" style="--a:0deg"></span>
+          <span class="petal" style="--a:72deg"></span>
+          <span class="petal" style="--a:144deg"></span>
+          <span class="petal" style="--a:216deg"></span>
+          <span class="petal" style="--a:288deg"></span>
+          <span class="colonne"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flower hibiscus hibiscus--2" style="--h:32vmin; --tilt:2deg; --d:3.4s; --t:4.1s">
+      <div class="stalk">
+        <span class="stem">
+          <span class="leaf leaf--right" style="--at:54%"></span>
+          <span class="leaf leaf--left"  style="--at:28%"></span>
+        </span>
+        <div class="head">
+          <span class="petal" style="--a:0deg"></span>
+          <span class="petal" style="--a:72deg"></span>
+          <span class="petal" style="--a:144deg"></span>
+          <span class="petal" style="--a:216deg"></span>
+          <span class="petal" style="--a:288deg"></span>
+          <span class="colonne"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flower hibiscus hibiscus--3" style="--h:24vmin; --tilt:-2deg; --d:3.7s; --t:4.4s">
+      <div class="stalk">
+        <span class="stem">
+          <span class="leaf leaf--left"  style="--at:62%"></span>
+          <span class="leaf leaf--right" style="--at:36%"></span>
+        </span>
+        <div class="head">
+          <span class="petal" style="--a:0deg"></span>
+          <span class="petal" style="--a:72deg"></span>
+          <span class="petal" style="--a:144deg"></span>
+          <span class="petal" style="--a:216deg"></span>
+          <span class="petal" style="--a:288deg"></span>
+          <span class="colonne"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 3 LYS — au centre ═══ -->
+    <div class="flower lily lily--1" style="--h:29vmin; --tilt:-2deg; --d:3.9s; --t:4.6s">
       <div class="stalk">
         <span class="stem">
           <span class="leaf leaf--left"  style="--at:60%"></span>
@@ -591,7 +610,7 @@
       </div>
     </div>
 
-    <div class="flower flower--2" style="--h:26vmin; --tilt:11deg; --d:1s; --t:2.1s">
+    <div class="flower lily lily--2" style="--h:34vmin; --tilt:1deg; --d:4.2s; --t:4.9s">
       <div class="stalk">
         <span class="stem">
           <span class="leaf leaf--right" style="--at:56%"></span>
@@ -614,7 +633,7 @@
       </div>
     </div>
 
-    <div class="flower flower--3" style="--h:30vmin; --tilt:-13deg; --d:1.7s; --t:2.6s">
+    <div class="flower lily lily--3" style="--h:27vmin; --tilt:2deg; --d:4.5s; --t:5.2s">
       <div class="stalk">
         <span class="stem">
           <span class="leaf leaf--left"  style="--at:64%"></span>
@@ -637,34 +656,74 @@
       </div>
     </div>
 
-    <div class="flower flower--4" style="--h:15vmin; --til13deg; --d:2,4s; --t:2.6s">
+    <!-- ═══ 3 TULIPES — à droite ═══ -->
+    <div class="flower tulip tulip--1" style="--h:25vmin; --tilt:2deg; --d:4.7s; --t:5.4s">
       <div class="stalk">
         <span class="stem">
-          <span class="leaf leaf--left"  style="--at:64%"></span>
-          <span class="leaf leaf--right" style="--at:38%"></span>
+          <span class="feuille-longue"></span>
+          <span class="leaf leaf--right" style="--at:36%"></span>
         </span>
         <div class="head">
-          <span class="tepal"              style="--a:0deg"></span>
-          <span class="tepal tepal--inner" style="--a:60deg"></span>
-          <span class="tepal"              style="--a:120deg"></span>
-          <span class="tepal tepal--inner" style="--a:180deg"></span>
-          <span class="tepal"              style="--a:240deg"></span>
-          <span class="tepal tepal--inner" style="--a:300deg"></span>
-          <i class="band"></i>
-          <span class="stamen" style="--a:-28deg"></span>
-          <span class="stamen" style="--a:-14deg"></span>
-          <span class="stamen" style="--a:0deg"></span>
-          <span class="stamen" style="--a:14deg"></span>
-          <span class="stamen" style="--a:28deg"></span>
+          <span class="petal" style="--a:-38deg"></span>
+          <span class="petal" style="--a:38deg"></span>
+          <span class="petal petal--inner" style="--a:-16deg"></span>
+          <span class="petal petal--inner" style="--a:16deg"></span>
+          <span class="petal petal--center" style="--a:0deg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flower tulip tulip--2" style="--h:31vmin; --tilt:2deg; --d:5s; --t:5.7s">
+      <div class="stalk">
+        <span class="stem">
+          <span class="feuille-longue"></span>
+          <span class="leaf leaf--left" style="--at:40%"></span>
+        </span>
+        <div class="head">
+          <span class="petal" style="--a:-38deg"></span>
+          <span class="petal" style="--a:38deg"></span>
+          <span class="petal petal--inner" style="--a:-16deg"></span>
+          <span class="petal petal--inner" style="--a:16deg"></span>
+          <span class="petal petal--center" style="--a:0deg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flower tulip tulip--3" style="--h:28vmin; --tilt:-1deg; --d:5.3s; --t:6s">
+      <div class="stalk">
+        <span class="stem">
+          <span class="feuille-longue"></span>
+          <span class="leaf leaf--right" style="--at:34%"></span>
+        </span>
+        <div class="head">
+          <span class="petal" style="--a:-38deg"></span>
+          <span class="petal" style="--a:38deg"></span>
+          <span class="petal petal--inner" style="--a:-16deg"></span>
+          <span class="petal petal--inner" style="--a:16deg"></span>
+          <span class="petal petal--center" style="--a:0deg"></span>
         </div>
       </div>
     </div>
 
   </div>
 
+  <button class="rejouer" id="rejouer" type="button">↻ Rejouer la magie</button>
+
+  <!-- ═══ VOILE MAGIQUE : noir, orbe dorée, étincelles ═══ -->
+  <div class="voile" id="voile" role="button" tabindex="0" aria-label="Ouvrir la carte de Noël">
+    <div class="voile__panneau voile__panneau--gauche"></div>
+    <div class="voile__panneau voile__panneau--droite"></div>
+    <div class="voile__etincelles" id="voileEtincelles" aria-hidden="true"></div>
+    <div class="voile__centre">
+      <div class="voile__orbe" aria-hidden="true"></div>
+      <p class="voile__texte">Un vœu de Noël se prépare…</p>
+      <p class="voile__indice">✦ Touchez pour ouvrir ✦</p>
+    </div>
+  </div>
+
   <script>
-    // Flocons : le CSS fait la chute, ici on ne fait que les créer.
-    const frag = document.createDocumentFragment();
+    /* ── Neige : le CSS fait la chute, ici on ne fait que créer les flocons ── */
+    const fragNeige = document.createDocumentFragment();
     for (let i = 0; i < 42; i++) {
       const f = document.createElement("span");
       f.className = "flake";
@@ -674,9 +733,70 @@
       f.style.setProperty("--derive", (Math.random() * 12 - 6).toFixed(1) + "vw");
       f.style.setProperty("--opacite", (0.4 + Math.random() * 0.5).toFixed(2));
       f.style.left = (Math.random() * 100).toFixed(1) + "%";
-      frag.appendChild(f);
+      fragNeige.appendChild(f);
     }
-    document.getElementById("neige").appendChild(frag);
+    document.getElementById("neige").appendChild(fragNeige);
+
+    /* ── Étincelles montantes dans le voile noir ── */
+    const fragEtincelles = document.createDocumentFragment();
+    for (let i = 0; i < 38; i++) {
+      const e = document.createElement("span");
+      e.className = "etincelle";
+      e.style.setProperty("--s", (0.3 + Math.random() * 0.7).toFixed(2) + "vmin");
+      e.style.setProperty("--duree", (3.5 + Math.random() * 4).toFixed(1) + "s");
+      e.style.setProperty("--debut", (-Math.random() * 6).toFixed(1) + "s");
+      e.style.setProperty("--derive", (Math.random() * 16 - 8).toFixed(1) + "vw");
+      e.style.left = (Math.random() * 100).toFixed(1) + "%";
+      fragEtincelles.appendChild(e);
+    }
+    document.getElementById("voileEtincelles").appendChild(fragEtincelles);
+
+    /* ── Ouverture magique ── */
+    const voile = document.getElementById("voile");
+    let ouvert = false;
+
+    function jaillissement() {
+      const cont = document.getElementById("etincelles");
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 56; i++) {
+        const s = document.createElement("span");
+        s.className = "jaillissement";
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 18 + Math.random() * 42; /* en vmin */
+        s.style.setProperty("--x", (Math.cos(angle) * dist).toFixed(1) + "vmin");
+        s.style.setProperty("--y", (Math.sin(angle) * dist).toFixed(1) + "vmin");
+        s.style.setProperty("--s", (0.35 + Math.random() * 0.65).toFixed(2) + "vmin");
+        s.style.setProperty("--duree", (1.1 + Math.random() * 1.1).toFixed(2) + "s");
+        s.style.setProperty("--debut", (Math.random() * 0.25).toFixed(2) + "s");
+        frag.appendChild(s);
+      }
+      cont.appendChild(frag);
+      setTimeout(() => { cont.innerHTML = ""; }, 3000);
+    }
+
+    function ouvrirMagie() {
+      if (ouvert) return;
+      ouvert = true;
+      document.body.classList.add("ouvert"); /* le CSS ouvre les panneaux */
+      jaillissement();
+      setTimeout(() => { voile.style.display = "none"; }, 2200);
+    }
+
+    voile.addEventListener("click", ouvrirMagie);
+    voile.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirMagie(); }
+    });
+
+    /* Ouverture automatique après 3 s (immédiate si mouvement réduit) */
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      ouvrirMagie();
+    } else {
+      setTimeout(ouvrirMagie, 3000);
+    }
+
+    /* Rejouer la magie */
+    document.getElementById("rejouer").addEventListener("click", () => location.reload());
   </script>
 </body>
 </html>
+ml>
