@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Joyeux Noël — Champ de fleurs magique</title>
-  <meta name="description" content="Carte de Noël animée : un voile magique s'ouvre sur un champ de 9 fleurs — hibiscus, lys et tulipes — sous la neige.">
+  <meta name="description" content="Carte de Noël animée : un voile magique s'ouvre sur un champ de fleurs qui s'étend jusqu'à l'horizon — hibiscus, lys et tulipes — sous la neige.">
   <!--
     ════════════════════════════════════════════════════════════════════════
     CARTE DE NOËL — UN SEUL FICHIER (HTML + CSS + JS inline, aucun fichier
@@ -13,9 +13,12 @@
     DÉROULEMENT :
       1) Voile noir + orbe dorée + étincelles montantes (3 s, ou au toucher)
       2) Le voile s'ouvre en deux panneaux, jaillissement d'étincelles
-      3) 9 fleurs poussent et s'épanouissent : 3 hibiscus (gauche),
-         3 lys (centre), 3 tulipes (droite)
-      4) Le message « Joyeux Noël » apparaît
+      3) Une onde de lumière parcourt le champ : des centaines de fleurs
+         éclosent jusqu'à l'horizon (canvas en perspective, voir le JS
+         « CHAMP DE FLEURS »), herbes au vent, lucioles
+      4) Au premier plan, 9 fleurs poussent et s'épanouissent :
+         3 hibiscus (gauche), 3 lys (centre), 3 tulipes (droite)
+      5) Le message « Joyeux Noël » apparaît
 
     PERSONNALISER : modifier le <header class="voeux"> ci-dessous.
     AJOUTER UNE FLEUR : copier un bloc .flower et régler
@@ -95,7 +98,7 @@
     }
 
     /* ─── Neige ────────────────────────────────────────────────────────── */
-    .neige { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .neige { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
     .flake {
       position: absolute; top: -8vh; width: var(--s); height: var(--s);
       border-radius: 50%; background: rgba(255,255,255,.85);
@@ -109,7 +112,8 @@
     }
 
     /* ─── Vœux ─────────────────────────────────────────────────────────── */
-    .voeux { position: relative; z-index: 20; margin-top: auto; text-align: center; padding-block: 2rem; }
+    /* margin-block:auto → le message flotte dans le ciel, au-dessus de l'horizon du champ */
+    .voeux { position: relative; z-index: 20; margin-block: auto; text-align: center; padding-block: 2rem; }
     .voeux__titre {
       font-family: var(--police-titre); font-weight: 600;
       font-size: clamp(2rem, 8.5vmin, 4.2rem);
@@ -122,12 +126,21 @@
       margin-top: .9rem; font-style: italic;
       font-size: clamp(1rem, 3.4vmin, 1.35rem); line-height: 1.7;
       color: var(--texte-doux); max-width: 34ch; margin-inline: auto;
+      text-shadow: 0 0 1.2rem rgba(5,10,28,.9);
       opacity: 0; animation: apparaitre 1.8s ease-out 6.6s forwards;
     }
     @keyframes apparaitre {
       from { opacity: 0; transform: translateY(1.2rem); }
       to   { opacity: 1; transform: none; }
     }
+
+    /* ─── Champ de fleurs : canvas en perspective (dessiné en JS) ──────── */
+    .champ, .champ-avant {
+      position: fixed; left: 0; width: 100%; display: block; pointer-events: none;
+    }
+    .champ { top: 0; height: 100%; z-index: 2; }
+    /* herbes et fleurs du tout premier plan, légèrement floues (profondeur de champ) */
+    .champ-avant { bottom: 0; height: 22vmin; z-index: 11; filter: blur(.22vmin); }
 
     /* ─── Plate-bande : 9 fleurs ───────────────────────────────────────── */
     .flowers {
@@ -365,7 +378,7 @@
     /* ═══ TULIPES (droite) : coupe de 5 pétales pointus ═══ */
     .tulip .head::before { background: #e85d04; }
     .tulip--2 .head::before { background: #ffb703; }
-    .tulip--3 .head::before { background: #7209b7; }
+    .tulip--3 .head::before { background: #b06cff; }
     .tulip .petal {
       left: -1.6vmin; width: 3.2vmin; height: 6vmin;
       clip-path: polygon(50% 100%, 94% 48%, 80% 14%, 50% 0%, 20% 14%, 6% 48%);
@@ -378,8 +391,8 @@
     .tulip--1 .petal--inner { background-image: linear-gradient(to top, #9d0208 0%, #e85d04 55%, #ffd166 100%); }
     .tulip--2 .petal { background-image: linear-gradient(to top, #f48c06 0%, #ffb703 45%, #ffd166 78%, #fff3b0 100%); }
     .tulip--2 .petal--inner { background-image: linear-gradient(to top, #f48c06 0%, #ffd166 60%, #fff8dc 100%); }
-    .tulip--3 .petal { background-image: linear-gradient(to top, #3c096c 0%, #7209b7 42%, #b5179e 76%, #f72585 100%); }
-    .tulip--3 .petal--inner { background-image: linear-gradient(to top, #3c096c 0%, #7209b7 55%, #f72585 100%); }
+    .tulip--3 .petal { background-image: linear-gradient(to top, #5a189a 0%, #8e2de2 42%, #c13fd0 76%, #ff4fa3 100%); }
+    .tulip--3 .petal--inner { background-image: linear-gradient(to top, #5a189a 0%, #8e2de2 55%, #ff4fa3 100%); }
     .tulip .head::after { /* pointe lumineuse au cœur de la coupe */
       content: ""; position: absolute; left: -.5vmin; bottom: 1vmin;
       width: 1vmin; height: 1vmin; border-radius: 50%;
@@ -497,7 +510,7 @@
       .flowers { gap: 1.2vmin; transform: scale(.8); transform-origin: bottom center; }
     }
     @media (max-width: 480px) {
-      .flowers { gap: 1vmin; transform: scale(.62); }
+      .flowers { gap: 1vmin; transform: scale(.78); }
     }
     @media (max-height: 560px) {
       .voeux { padding-block: .8rem; }
@@ -522,6 +535,8 @@
 
 <body>
   <div class="night" aria-hidden="true"></div>
+  <!-- Champ de fleurs jusqu'à l'horizon (dessiné en JS, voir « CHAMP DE FLEURS ») -->
+  <canvas class="champ" id="champ" aria-hidden="true"></canvas>
   <div class="neige" id="neige" aria-hidden="true"></div>
   <div class="etincelles" id="etincelles" aria-hidden="true"></div>
 
@@ -707,6 +722,9 @@
 
   </div>
 
+  <!-- Herbes du tout premier plan, devant les tiges des 9 fleurs -->
+  <canvas class="champ-avant" id="champAvant" aria-hidden="true"></canvas>
+
   <button class="rejouer" id="rejouer" type="button">↻ Rejouer la magie</button>
 
   <!-- ═══ VOILE MAGIQUE : noir, orbe dorée, étincelles ═══ -->
@@ -751,6 +769,665 @@
     }
     document.getElementById("voileEtincelles").appendChild(fragEtincelles);
 
+    /* ══════════════════════════════════════════════════════════════════
+       CHAMP DE FLEURS — dessiné sur <canvas>, en perspective
+       · collines et sapins à l'horizon, tapis de milliers de fleurs au loin
+       · des centaines de fleurs éclosent au passage d'une onde de lumière
+       · herbes au vent, lucioles, scintillements
+       Les couleurs prolongent les 9 fleurs du premier plan, en rangées qui
+       fuient vers l'horizon : hibiscus à gauche, lys au centre, tulipes à droite.
+       ══════════════════════════════════════════════════════════════════ */
+    let Champ = { demarrer() {} };
+    try {
+      Champ = (() => {
+        const cv = document.getElementById("champ");
+        const cva = document.getElementById("champAvant");
+        const ctx = cv && cv.getContext ? cv.getContext("2d") : null;
+        const cta = cva && cva.getContext ? cva.getContext("2d") : null;
+        if (!ctx || !cta) return { demarrer() {} };
+
+        const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const TAU = Math.PI * 2, D2R = Math.PI / 180;
+        const NB = 10;                          /* tranches de profondeur */
+        const K = 2, PMAX = 1.3, DUREE = 4600;  /* onde : courbure, portée, durée (ms) */
+        const BRUME = "#1b2f55";                /* couleur de la brume lointaine */
+        const TONS = ["#14291f", "#1f3d2e", "#2f5a43"];          /* herbes */
+        const TONS_AVANT = ["#0a1811", "#0f2318", "#173322"];    /* herbes du premier plan */
+
+        /* ── Outils ── */
+        let graine = 1;
+        const rnd = () => { /* hasard reproductible : le champ est le même à chaque visite */
+          graine = (graine + 0x6D2B79F5) | 0;
+          let t = Math.imul(graine ^ (graine >>> 15), 1 | graine);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const R = (a, b) => a + rnd() * (b - a);
+        const V = (a, b) => a + Math.random() * (b - a);
+        const gauss = () => (rnd() + rnd() + rnd() - 1.5) * 2;
+        const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+        const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+        const easeBack = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+        const tInv = (a, b, u, k) => { /* profondeur t ∈ [a,b], densité ∝ t^-(k+1) */
+          const ia = Math.pow(a, -k), ib = Math.pow(b, -k);
+          return Math.pow(ia - u * (ia - ib), -1 / k);
+        };
+        const hexRgb = (c) => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+        const melange = (c1, c2, k) => {
+          const a = hexRgb(c1), b = hexRgb(c2);
+          return "rgb(" + a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(",") + ")";
+        };
+        /* Vent : des vagues qui traversent le champ de gauche à droite */
+        const vent = (x, y, s) =>
+          Math.sin(s * 1.1 + x * 0.006 + y * 0.003) * 0.6 +
+          Math.sin(s * 2.3 + x * 0.017 + 1.3) * 0.2 +
+          Math.sin(s * 0.4 + x * 0.002) * 0.35;
+
+        /* ── Les fleurs du champ : mêmes couleurs que les 9 fleurs en CSS ── */
+        const VARIANTES = [
+          { type: "hibiscus",  c: ["#c9184a", "#ff4d6d", "#ff8fa3", "#ffd6dd"], halo: "255,77,109",  point: "#ff7d96" },
+          { type: "hibiscus",  c: ["#e85d04", "#ff7b54", "#ffa07a", "#ffe5d9"], halo: "255,123,84",  point: "#ff9a70" },
+          { type: "hibiscus",  c: ["#8338ec", "#c9184a", "#ff70a6", "#ffd6e0"], halo: "201,24,74",   point: "#f06aa8" },
+          { type: "lys",       c: ["#b9cee6", "#ffffff", "#fdfbff"],            halo: "247,240,220", point: "#f4f7ff" },
+          { type: "tulipe",    c: ["#9d0208", "#dc2f02", "#e85d04", "#ffba08"], halo: "232,93,4",    point: "#ff6a2a" },
+          { type: "tulipe",    c: ["#f48c06", "#ffb703", "#ffd166", "#fff3b0"], halo: "255,183,3",   point: "#ffd15a" },
+          { type: "tulipe",    c: ["#5a189a", "#8e2de2", "#c13fd0", "#ff4fa3"], halo: "176,108,255", point: "#d47cf0" },
+          { type: "fleurette", c: ["#ffffff"],                                  halo: "225,235,255", point: "#e9f1ff" },
+        ];
+        /* variante prolongée par chacune des 9 fleurs, de gauche à droite */
+        const BANDES = [0, 1, 2, 3, 3, 3, 4, 5, 6];
+
+        /* ── Sprites : chaque tête est peinte une seule fois, puis réutilisée ── */
+        const SP = 160, SC = 80;
+        const toile = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h || w; return c; };
+        function halo(g, x, y, rgb, a, r) {
+          const gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, "rgba(" + rgb + "," + a + ")");
+          gr.addColorStop(1, "rgba(" + rgb + ",0)");
+          g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        }
+        function forme(g, w, l, a1, b1, a2, b2) { /* pétale qui part du cœur (0,0) vers le haut */
+          g.beginPath(); g.moveTo(0, 0);
+          g.bezierCurveTo(-w * a1, -l * b1, -w * a2, -l * b2, 0, -l);
+          g.bezierCurveTo(w * a2, -l * b2, w * a1, -l * b1, 0, 0);
+          g.closePath();
+        }
+        function degrade(g, l, couleurs) {
+          const gr = g.createLinearGradient(0, 0, 0, -l);
+          couleurs.forEach((c, i) => gr.addColorStop(i / (couleurs.length - 1), c));
+          return gr;
+        }
+        function spriteHibiscus(v) {
+          const c = toile(SP), g = c.getContext("2d");
+          halo(g, SC, SC, v.halo, 0.2, 76);
+          g.translate(SC, SC);
+          for (let i = 0; i < 5; i++) {
+            g.save(); g.rotate((i * 72 + 6) * D2R);
+            forme(g, 23, 52, 0.95, 0.2, 1.25, 0.95);
+            g.fillStyle = degrade(g, 52, v.c); g.fill();
+            g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1.4;
+            g.beginPath(); g.moveTo(0, -7); g.quadraticCurveTo(2.5, -26, 0, -44); g.stroke();
+            g.restore();
+          }
+          const gc = g.createRadialGradient(0, 0, 0, 0, 0, 13);
+          gc.addColorStop(0, "#fff3b0"); gc.addColorStop(0.6, "#ffb703"); gc.addColorStop(1, "rgba(255,183,3,0)");
+          g.fillStyle = gc; g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fill();
+          g.rotate(16 * D2R); /* colonne d'étamines */
+          g.strokeStyle = "#ffd166"; g.lineWidth = 3; g.lineCap = "round";
+          g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -36); g.stroke();
+          g.fillStyle = "#ffe66d";
+          [[-5, -37], [5, -37], [0, -42], [-7, -32], [7, -32]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 2.8, 0, TAU); g.fill(); });
+          return c;
+        }
+        function spriteLys(v) {
+          const c = toile(SP), g = c.getContext("2d");
+          halo(g, SC, SC, v.halo, 0.22, 76);
+          g.translate(SC, SC);
+          [0, 120, 240].forEach((a) => { /* 3 tépales externes */
+            g.save(); g.rotate(a * D2R);
+            forme(g, 21, 58, 0.62, 0.26, 0.48, 0.74);
+            g.fillStyle = degrade(g, 58, v.c); g.fill();
+            g.strokeStyle = "rgba(150,175,210,.55)"; g.lineWidth = 1; g.stroke();
+            g.restore();
+          });
+          [60, 180, 300].forEach((a) => { /* 3 tépales internes, barbe dorée */
+            g.save(); g.rotate(a * D2R);
+            forme(g, 17, 48, 0.62, 0.26, 0.48, 0.74);
+            g.fillStyle = degrade(g, 48, ["#d9c48c", "#f4ead0", "#ffffff"]); g.fill();
+            g.fillStyle = "rgba(214,163,62,.85)";
+            [[-3, -17], [3, -17], [0, -22]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.7, 0, TAU); g.fill(); });
+            g.restore();
+          });
+          g.fillStyle = "#e6bd63"; g.beginPath(); g.ellipse(0, 4, 10, 3.2, 0, 0, TAU); g.fill();
+          halo(g, 0, 0, "255,250,232", 0.95, 13);
+          g.lineCap = "round";
+          [-28, -14, 0, 14, 28].forEach((a) => { /* étamines d'or */
+            g.save(); g.rotate(a * 1.35 * D2R);
+            g.strokeStyle = "#e6bd63"; g.lineWidth = 1.7;
+            g.beginPath(); g.moveTo(0, -2); g.lineTo(0, -30); g.stroke();
+            g.fillStyle = "#c98f35"; g.beginPath(); g.ellipse(0, -31, 2.3, 3.6, 0, 0, TAU); g.fill();
+            g.restore();
+          });
+          return c;
+        }
+        function spriteTulipe(v) {
+          const c = toile(SP), g = c.getContext("2d");
+          halo(g, SC, SP * 0.56, v.halo, 0.2, 64);
+          g.translate(SC, SP * 0.78); /* ancrage : base de la coupe */
+          const P = (a, w, l, cols) => {
+            g.save(); g.rotate(a * D2R);
+            forme(g, w, l, 0.78, 0.26, 0.62, 0.8);
+            g.fillStyle = degrade(g, l, cols); g.fill();
+            g.strokeStyle = "rgba(40,0,10,.22)"; g.lineWidth = 1; g.stroke();
+            g.restore();
+          };
+          const interne = [v.c[0], v.c[2], v.c[3]];
+          P(-38, 21, 58, v.c); P(38, 21, 58, v.c);
+          P(-16, 19, 52, interne); P(16, 19, 52, interne);
+          P(0, 21, 62, v.c);
+          halo(g, 0, -30, "255,253,244", 0.55, 9);
+          return c;
+        }
+        function spriteFleurette(v) {
+          const c = toile(SP), g = c.getContext("2d");
+          halo(g, SC, SC, v.halo, 0.18, 44);
+          g.translate(SC, SC);
+          for (let i = 0; i < 5; i++) {
+            g.save(); g.rotate(i * 72 * D2R);
+            g.fillStyle = "#f6f9ff"; g.beginPath(); g.ellipse(0, -13, 7.5, 13, 0, 0, TAU); g.fill();
+            g.restore();
+          }
+          g.fillStyle = "#ffd166"; g.beginPath(); g.arc(0, 0, 6, 0, TAU); g.fill();
+          return c;
+        }
+        function spriteEtincelle() {
+          const c = toile(64), g = c.getContext("2d");
+          halo(g, 32, 32, "255,236,190", 0.85, 15);
+          g.fillStyle = "rgba(255,251,238,.95)";
+          g.beginPath();
+          g.moveTo(32, 1); g.lineTo(34.4, 29.6); g.lineTo(63, 32); g.lineTo(34.4, 34.4);
+          g.lineTo(32, 63); g.lineTo(29.6, 34.4); g.lineTo(1, 32); g.lineTo(29.6, 29.6);
+          g.closePath(); g.fill();
+          return c;
+        }
+        function spritePoint(rgb, coeurColore) {
+          const c = toile(64), g = c.getContext("2d");
+          const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+          gr.addColorStop(0, coeurColore ? "rgba(" + rgb + ",1)" : "rgba(255,255,240,1)");
+          gr.addColorStop(0.25, "rgba(" + rgb + ",.85)");
+          gr.addColorStop(1, "rgba(" + rgb + ",0)");
+          g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+          return c;
+        }
+        VARIANTES.forEach((v) => {
+          v.rgb = hexRgb(v.point).join(",");
+          v.lueur = spritePoint(v.rgb, true); /* halo coloré : garde la teinte au loin */
+          v.ax = SC; v.ay = SC;
+          if (v.type === "hibiscus") { v.sprite = spriteHibiscus(v); v.d = 104; }
+          else if (v.type === "lys") { v.sprite = spriteLys(v); v.d = 116; }
+          else if (v.type === "tulipe") { v.sprite = spriteTulipe(v); v.d = 84; v.ay = SP * 0.78; }
+          else { v.sprite = spriteFleurette(v); v.d = 104; }
+        });
+        const ETINCELLE = spriteEtincelle();
+        const LUCIOLE = spritePoint("247,227,179");
+
+        /* ── État ── */
+        let W = 0, H = 0, dpr = 1, vmin = 1, cx = 0, hy = 0, Hf = 1, sHero = 1, coinLibre = 0;
+        let tete = 40, tigeH = 90, herbeH = 40, facteur = 1, qMin = -1, qMax = 1, pasBande = 0.25;
+        let hA = 100, yA = 0, fond = null, tapis = null, ombreBas = "rgba(0,0,0,0)", brumeLoin = "rgba(0,0,0,0)";
+        let couches = [], lucioles = [], avantHerbes = [[], [], []], avantFleurs = [], bokeh = [], particules = [];
+        let t0 = null, boucle = false, dernier = 0, construit = false;
+        const stats = { images: 0, ms: 0 };
+
+        /* ── Mise en page : horizon sous le message, échelle calée sur les 9 fleurs ── */
+        function mesurer() {
+          W = window.innerWidth; H = window.innerHeight;
+          vmin = Math.min(W, H) / 100; cx = W / 2;
+          dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+          if (W * H * dpr * dpr > 4.2e6) dpr = Math.max(0.75, Math.sqrt(4.2e6 / (W * H)));
+          const bouquet = document.querySelector(".flowers");
+          const rb = bouquet.getBoundingClientRect();
+          sHero = clamp(rb.height / (bouquet.offsetHeight || rb.height || 1), 0.3, 1.5);
+          const rv = document.querySelector(".voeux").getBoundingClientRect();
+          hy = clamp(rv.bottom + 1.5 * vmin, H * 0.36, H * 0.64);
+          Hf = H - hy;
+          tete = Math.max(5.3 * vmin * sHero, 0.065 * Hf); /* diamètre d'une tête au premier rang */
+          tigeH = tete * 2.3;
+          herbeH = tete * 1.05;
+          facteur = clamp(((W * Hf) / (1280 * 452)) * Math.pow(50 / tete, 2), 0.4, 2.2);
+          /* position « au sol » de chacune des 9 fleurs → rangées de couleur */
+          const heros = Array.from(document.querySelectorAll(".flowers .flower"));
+          let q = heros.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2 - cx) / Hf; });
+          if (q.length !== 9 || !q.every(isFinite)) q = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => i * 0.25);
+          qMin = q[0]; qMax = q[8]; pasBande = Math.max((qMax - qMin) / 8, 0.05);
+          coinLibre = heros.length ? Math.max(0, heros[0].getBoundingClientRect().left) : 0;
+          hA = Math.round(clamp(28 * vmin * sHero, 70, H * 0.42)); yA = H - hA;
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+          cva.width = Math.round(W * dpr); cva.height = Math.round(hA * dpr);
+          cva.style.height = hA + "px";
+        }
+
+        const tranche = (t) => clamp(Math.floor(((t - 0.12) / 0.92) * NB), 0, NB - 1);
+        /* distance « elliptique » au pied des 9 fleurs : l'onde part de là */
+        const ell = (x, y) => Math.hypot((x - cx) / (W * 0.62), (H - y) / Hf);
+        const tauPour = (e) => { const r = Math.min(1, e / PMAX); return r / (1 + K * (1 - r)); };
+        const pPour = (tau) => (PMAX * (1 + K) * tau) / (1 + K * tau);
+
+        function variantePour(x, y) {
+          const r = rnd();
+          if (r < 0.05) return VARIANTES[(rnd() * 7) | 0];  /* quelques fleurs égarées */
+          if (r < 0.13) return VARIANTES[7];                /* fleurettes des champs */
+          const q = (x - cx) / Math.max(1, y - hy) + gauss() * pasBande * 0.5;
+          if (q < qMin - pasBande * 0.5) return VARIANTES[(rnd() * 3) | 0];
+          if (q > qMax + pasBande * 0.5) return VARIANTES[4 + ((rnd() * 3) | 0)];
+          return VARIANTES[BANDES[clamp(Math.round(((q - qMin) / (qMax - qMin || 1)) * 8), 0, 8)]];
+        }
+
+        function nouvelleFleur(x, y, t, v, extra) {
+          const brume = Math.pow(clamp(1 - t, 0, 1), 2) * 0.7;
+          return Object.assign({
+            x, y, t, v,
+            h: tigeH * t * R(0.6, 1.3),
+            k: tete * t * R(0.85, 1.12),
+            lean: gauss() * 0.05,
+            sens: rnd() < 0.5 ? -1 : 1,
+            dep: tauPour(ell(x, y)) * DUREE + R(0, 180),
+            glint: rnd() < 0.4,
+            feuille: t > 0.4 ? (rnd() < 0.5 ? -1 : 1) : 0,
+            ecrase: v.type === "tulipe" ? 1 : R(0.78, 0.92),
+            alpha: 0.3 + 0.7 * clamp((t - 0.15) / 0.45, 0, 1),
+            cTige: melange("#3f6b57", BRUME, brume),
+            cFeuille: melange("#4f8566", BRUME, brume),
+            ep: Math.max(0.7, t * tete * 0.045),
+          }, extra || {});
+        }
+
+        function generer() {
+          graine = 2412;
+          couches = [];
+          for (let b = 0; b < NB; b++) {
+            const tm = 0.12 + ((b + 0.5) / NB) * 0.92;
+            const brume = Math.pow(clamp(1 - tm, 0, 1), 2.2) * 0.85;
+            couches.push({ herbes: [[], [], []], fleurs: [], tons: TONS.map((c) => melange(c, BRUME, brume)) });
+          }
+          /* fleurs animées : premier rang + plan moyen */
+          const ajouter = (t) => {
+            const y = hy + t * Hf, x = R(-0.04, 1.04) * W;
+            couches[tranche(t)].fleurs.push(nouvelleFleur(x, y, t, variantePour(x, y)));
+          };
+          const nA = Math.round(60 * facteur), nB = Math.round(230 * facteur);
+          for (let i = 0; i < nA; i++) ajouter(tInv(0.5, 1.03, rnd(), 0.5));
+          for (let i = 0; i < nB; i++) ajouter(tInv(0.15, 0.5, rnd(), 0.5));
+          couches.forEach((c) => c.fleurs.sort((a, b) => a.y - b.y));
+          /* herbes */
+          const nH = Math.round(820 * facteur);
+          for (let i = 0; i < nH; i++) {
+            const t = tInv(0.12, 1.04, rnd(), 0.5), y = hy + t * Hf, x = R(-0.03, 1.03) * W;
+            couches[tranche(t)].herbes[(rnd() * 3) | 0].push({
+              x, y, h: herbeH * t * R(0.5, 1.35), w: Math.max(0.6, herbeH * t * R(0.05, 0.085)),
+              lean: gauss() * 0.16, dep: tauPour(ell(x, y)) * DUREE + R(0, 260),
+            });
+          }
+          /* lucioles */
+          lucioles = [];
+          const nL = Math.round(clamp(W / 46, 10, 36));
+          for (let i = 0; i < nL; i++) {
+            const t = R(0.04, 0.95), x0 = R(0, W), y0 = hy + t * Hf - R(0.02, 0.2) * Hf;
+            lucioles.push({
+              x0, y0, ph: R(0, TAU), f1: R(0.12, 0.35), f2: R(0.18, 0.45),
+              A: R(1.5, 6) * vmin, B: R(1, 3.5) * vmin, cl: R(0.7, 1.8), s: (0.7 + 2.2 * t) * vmin * 0.6,
+              dep: tauPour(ell(x0, Math.max(hy + 1, y0))) * DUREE + R(300, 1200),
+            });
+          }
+          /* premier plan : herbes devant les tiges, grosses fleurs floues dans les coins */
+          avantHerbes = [[], [], []];
+          const nAv = Math.round(W / (0.85 * vmin));
+          for (let i = 0; i < nAv; i++) {
+            const x = R(-0.02, 1.02) * W;
+            avantHerbes[(rnd() * 3) | 0].push({
+              x, y: H + R(0.2, 1.2) * vmin, h: R(3.5, 9) * vmin * sHero * (rnd() < 0.12 ? 1.5 : 1),
+              w: R(0.35, 0.7) * vmin * sHero, lean: gauss() * 0.2, dep: tauPour(ell(x, H)) * DUREE + R(0, 300),
+            });
+          }
+          avantFleurs = [];
+          if (coinLibre > 8 * vmin) {
+            const d = Math.min(15 * vmin * sHero, coinLibre * 1.05);
+            const coin = (x, h, v, lean) => nouvelleFleur(x, H + vmin, 1, v, {
+              h, k: d, lean, glint: true, feuille: lean < 0 ? 1 : -1, ecrase: v.type === "tulipe" ? 1 : 0.9,
+              alpha: 0.92, cTige: "#2f5546", cFeuille: "#3f6b57", ep: Math.max(1.5, d * 0.05),
+              dep: tauPour(ell(x, H - h)) * DUREE,
+            });
+            avantFleurs.push(coin(coinLibre * 0.36, d * 0.95, VARIANTES[0], -0.1));
+            avantFleurs.push(coin(W - coinLibre * 0.36, d * 1.1, VARIANTES[5], 0.08));
+          }
+          bokeh = [];
+          const nBk = Math.round(clamp(W / 150, 4, 12));
+          for (let i = 0; i < nBk; i++) {
+            const x0 = R(0, W), y0 = H - R(0.15, 0.95) * hA;
+            bokeh.push({ x0, y0, r: R(1.4, 3.6) * vmin, ph: R(0, TAU), f: R(0.1, 0.25), dep: tauPour(ell(x0, y0)) * DUREE + R(400, 1500) });
+          }
+        }
+
+        /* ── Décor fixe : lueur d'horizon, collines, sapins, sol ── */
+        function nouvelleToile() {
+          const c = toile(Math.round(W * dpr), Math.round(H * dpr));
+          const g = c.getContext("2d");
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          return [c, g];
+        }
+        function hauteurColline(x, amp, ph, creux) { /* vallée au centre, collines sur les côtés */
+          const d = Math.min(1, (Math.abs(x - cx) / (W / 2)) * 1.25);
+          const k = (TAU * 1.3) / W;
+          return amp * (creux + (1 - creux) * Math.pow(d, 1.4)) *
+            (0.62 + 0.25 * Math.sin(x * k + ph) + 0.13 * Math.sin(x * k * 2.7 + ph * 1.9));
+        }
+        function colline(g, amp, ph, creux, cHaut, cBas) {
+          g.beginPath(); g.moveTo(0, H);
+          for (let x = 0; x <= W + 6; x += 6) g.lineTo(x, hy - hauteurColline(x, amp, ph, creux));
+          g.lineTo(W + 6, H); g.closePath();
+          const gr = g.createLinearGradient(0, hy - amp, 0, hy + 2);
+          gr.addColorStop(0, cHaut); gr.addColorStop(1, cBas);
+          g.fillStyle = gr; g.fill();
+        }
+        function sapin(g, x, y, h) {
+          const w = h * 0.46, etages = [[0, 1, 0.56], [0.3, 0.76, 0.8], [0.56, 0.52, 1]];
+          g.fillStyle = "#0a1631";
+          g.beginPath();
+          etages.forEach(([b, l, s]) => {
+            g.moveTo(x, y - h * s); g.lineTo(x + (w * l) / 2, y - h * b); g.lineTo(x - (w * l) / 2, y - h * b); g.closePath();
+          });
+          g.fill();
+          g.fillStyle = "rgba(214,230,255,.2)"; /* neige sur les pointes */
+          g.beginPath();
+          etages.forEach(([b, l, s]) => {
+            const hs = (s - b) * h * 0.28, ls = (w * l * 0.28) / 2;
+            g.moveTo(x, y - h * s); g.lineTo(x + ls, y - h * s + hs); g.lineTo(x - ls, y - h * s + hs); g.closePath();
+          });
+          g.fill();
+        }
+        function cuireFond() {
+          const [c, g] = nouvelleToile();
+          let gr = g.createRadialGradient(cx, hy, 0, cx, hy, Math.max(W, H) * 0.5);
+          gr.addColorStop(0, "rgba(247,227,179,.16)");
+          gr.addColorStop(0.35, "rgba(140,175,240,.08)");
+          gr.addColorStop(1, "rgba(140,175,240,0)");
+          g.fillStyle = gr; g.fillRect(0, 0, W, hy + 2);
+          colline(g, 7.5 * vmin, 1.7, 0.3, "rgba(36,58,108,.8)", "rgba(24,42,84,.95)");
+          colline(g, 4 * vmin, 4.2, 0.12, "#15284f", "#10203f");
+          [[0.03, 0.32], [0.68, 0.97]].forEach(([a, b]) => { /* deux bosquets, trouée au centre */
+            const n = Math.round(((b - a) * W) / (2.2 * vmin)), arbres = [];
+            for (let i = 0; i < n; i++) {
+              const x = (a + (b - a) * rnd()) * W, d = Math.min(1, Math.abs(x - cx) / (W / 2));
+              arbres.push({ x, h: R(1.4, 4.2) * vmin * (0.6 + 0.6 * d), y: hy - hauteurColline(x, 4 * vmin, 4.2, 0.12) + R(0.4, 1.4) * vmin });
+            }
+            arbres.sort((p, q) => p.y - q.y).forEach((s) => sapin(g, s.x, s.y, s.h));
+          });
+          gr = g.createLinearGradient(0, hy, 0, H);
+          gr.addColorStop(0, "#1c3259"); gr.addColorStop(0.1, "#162f4a");
+          gr.addColorStop(0.42, "#0f2531"); gr.addColorStop(1, "#08160f");
+          g.fillStyle = gr; g.fillRect(0, hy, W, Hf);
+          gr = g.createLinearGradient(0, hy - 3 * vmin, 0, hy + 5 * vmin);
+          gr.addColorStop(0, "rgba(170,200,255,0)"); gr.addColorStop(0.4, "rgba(170,200,255,.14)"); gr.addColorStop(1, "rgba(170,200,255,0)");
+          g.fillStyle = gr; g.fillRect(0, hy - 3 * vmin, W, 8 * vmin);
+          fond = c;
+          ombreBas = ctx.createLinearGradient(0, hy + 0.5 * Hf, 0, H); /* créé sur le contexte qui l'utilise */
+          ombreBas.addColorStop(0, "rgba(3,8,14,0)"); ombreBas.addColorStop(1, "rgba(3,8,14,.4)");
+          brumeLoin = ctx.createLinearGradient(0, hy, 0, hy + 0.34 * Hf);
+          brumeLoin.addColorStop(0, "rgba(27,47,85,.35)"); brumeLoin.addColorStop(0.45, "rgba(27,47,85,.15)"); brumeLoin.addColorStop(1, "rgba(27,47,85,0)");
+        }
+
+        /* ── Tapis lointain : des milliers de fleurs-points jusqu'à l'horizon ── */
+        function cuireTapis() {
+          const [c, g] = nouvelleToile();
+          g.globalCompositeOperation = "lighter"; /* voiles de couleur */
+          for (let i = 0; i < 70; i++) {
+            const t = 0.006 + Math.pow(rnd(), 1.2) * 0.2, y = hy + t * Hf, x = R(-0.05, 1.05) * W;
+            const v = variantePour(x, y), rr = (0.05 + t * 0.9) * W * R(0.6, 1.1);
+            g.save(); g.translate(x, y); g.scale(1, 0.2);
+            halo(g, 0, 0, v.rgb, 0.045, rr);
+            g.restore();
+          }
+          g.globalCompositeOperation = "source-over";
+          g.strokeStyle = melange("#1f3d2e", BRUME, 0.5); g.lineWidth = 0.8; /* herbe rase */
+          g.beginPath();
+          const nHr = Math.round(1500 * facteur);
+          for (let i = 0; i < nHr; i++) {
+            const t = tInv(0.015, 0.17, rnd(), 0.6), y = hy + t * Hf, x = rnd() * W, hh = herbeH * t * R(0.5, 1.1);
+            g.moveTo(x, y); g.lineTo(x + R(-0.3, 0.3) * hh, y - hh);
+          }
+          g.stroke();
+          /* points-fleurs rangée par rangée : couverture maîtrisée (≈9 % près de
+             l'horizon → 5 % au bord du plan moyen), pour un dégradé sans « ligne » */
+          const pts = [], rangees = Math.ceil(0.17 * Hf);
+          for (let dy = 1; dy <= rangees; dy++) {
+            const t = dy / Hf, r = Math.max(0.42, tete * t * 0.22);
+            const nb = ((0.05 + 0.04 * (1 - t / 0.17)) * W) / (Math.PI * r * r);
+            const n = Math.floor(nb) + (rnd() < nb % 1 ? 1 : 0);
+            for (let i = 0; i < n; i++) {
+              const x = rnd() * W, y = hy + dy - rnd();
+              pts.push({ x, y, t, r, v: variantePour(x, y) });
+            }
+          }
+          const cTigeLoin = melange("#3f6b57", BRUME, 0.5);
+          pts.forEach((p) => {
+            const r = p.r, a = 0.5 + 0.4 * Math.min(1, p.t / 0.1);
+            p.yy = p.y;
+            if (p.t > 0.05) {
+              p.yy = p.y - r * 3.2;
+              g.globalAlpha = a * 0.8; g.strokeStyle = cTigeLoin; g.lineWidth = Math.max(0.5, r * 0.35);
+              g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.yy); g.stroke();
+            }
+            g.globalAlpha = a; g.fillStyle = p.v.point;
+            g.beginPath(); g.arc(p.x, p.yy, r, 0, TAU); g.fill();
+          });
+          g.globalCompositeOperation = "lighter"; /* lueur du tapis */
+          g.globalAlpha = 0.05;
+          for (let i = 0; i < pts.length; i += 3) {
+            const p = pts[i], r = Math.max(2, tete * p.t * 1.2);
+            g.drawImage(p.v.lueur, p.x - r, p.yy - r, r * 2, r * 2);
+          }
+          g.globalCompositeOperation = "source-over";
+          const minis = [], nM = Math.round(130 * facteur); /* mini-fleurs juste avant le plan moyen */
+          for (let i = 0; i < nM; i++) {
+            const t = tInv(0.07, 0.17, rnd(), 1), y = hy + t * Hf, x = rnd() * W;
+            minis.push({ x, y, t, v: variantePour(x, y), k: tete * t * R(0.85, 1.1), h: tigeH * t * R(0.7, 1.2) });
+          }
+          minis.sort((a, b) => a.y - b.y);
+          minis.forEach((m) => {
+            g.globalAlpha = 0.38 + 0.27 * (m.t / 0.17);
+            g.strokeStyle = cTigeLoin; g.lineWidth = Math.max(0.5, m.k * 0.05);
+            g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x, m.y - m.h); g.stroke();
+            const s = m.k / m.v.d;
+            g.save(); g.translate(m.x, m.y - m.h); g.scale(s, s * (m.v.type === "tulipe" ? 1 : 0.85));
+            g.drawImage(m.v.sprite, -m.v.ax, -m.v.ay);
+            g.restore();
+          });
+          g.globalAlpha = 1;
+          const gb = g.createLinearGradient(0, hy, 0, hy + 0.12 * Hf); /* brume d'horizon */
+          gb.addColorStop(0, "rgba(27,47,85,.6)"); gb.addColorStop(0.4, "rgba(27,47,85,.2)"); gb.addColorStop(1, "rgba(27,47,85,0)");
+          g.fillStyle = gb; g.fillRect(0, hy, W, 0.12 * Hf);
+          tapis = c;
+        }
+
+        /* ── Dessin animé ── */
+        function brin(g, b, tl, s, oy) {
+          const pr = tl > b.dep ? Math.min(1, (tl - b.dep) / 700) : 0;
+          const hh = b.h * (0.22 + 0.78 * easeOut(pr));
+          const sw = b.lean + vent(b.x, b.y, s) * 0.26;
+          const y = b.y - oy;
+          const tx = b.x + sw * hh, ty = y - hh * (1 - Math.min(0.3, Math.abs(sw) * 0.25));
+          const mx = b.x + sw * hh * 0.3, my = y - hh * 0.5;
+          g.moveTo(b.x - b.w, y);
+          g.quadraticCurveTo(mx - b.w * 0.25, my, tx, ty);
+          g.quadraticCurveTo(mx + b.w * 0.25, my, b.x + b.w, y);
+        }
+
+        function fleur(g, f, tl, s, oy) {
+          if (tl < f.dep) return;
+          const a = tl - f.dep;
+          const gs = easeOut(Math.min(1, a / 650));      /* la tige pousse */
+          const gb = clamp((a - 380) / 900, 0, 1);        /* puis la tête éclot */
+          const sw = f.lean + vent(f.x, f.y, s) * 0.07;
+          const hh = f.h * gs, bx = f.x, by = f.y - oy;
+          const si = Math.sin(sw), tx = bx + si * hh, ty = by - Math.cos(sw) * hh;
+          g.globalAlpha = f.alpha;
+          g.strokeStyle = f.cTige; g.lineWidth = f.ep;
+          g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + si * hh * 0.2, by - hh * 0.55, tx, ty); g.stroke();
+          if (f.feuille && gs > 0.5) {
+            const L = f.k * 0.6 * (gs - 0.5) * 2, fx = bx + si * hh * 0.12, fy = by - hh * 0.38;
+            g.fillStyle = f.cFeuille;
+            g.beginPath(); g.ellipse(fx + f.feuille * L * 0.42, fy - L * 0.25, L * 0.5, L * 0.13, -0.6 * f.feuille, 0, TAU); g.fill();
+          }
+          if (gb > 0) {
+            const k = (f.k * easeBack(gb)) / f.v.d, ky = k * f.ecrase;
+            const rot = sw * 0.8 + (1 - gb) * 0.9 * f.sens, co = Math.cos(rot), sn = Math.sin(rot);
+            g.globalAlpha = f.alpha * Math.min(1, gb * 2.2);
+            g.setTransform(dpr * k * co, dpr * k * sn, -dpr * ky * sn, dpr * ky * co, dpr * tx, dpr * ty);
+            g.drawImage(f.v.sprite, -f.v.ax, -f.v.ay);
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (f.glint && gb < 1) { /* petit éclat au moment de l'éclosion */
+              const ga = Math.sin(Math.PI * gb), r = f.k * 0.75 * ga + 1;
+              g.globalCompositeOperation = "lighter"; g.globalAlpha = ga * 0.9;
+              g.drawImage(ETINCELLE, tx - r, ty - r * 1.1, r * 2, r * 2);
+              g.globalCompositeOperation = "source-over";
+            }
+          }
+          g.globalAlpha = 1;
+        }
+
+        function onde(p, tau) { /* l'anneau de lumière qui fait éclore le champ */
+          const a = Math.pow(1 - tau, 0.7), rx = Math.max(1, p * W * 0.62), ry = Math.max(1, p * Hf);
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, hy, W, Hf); ctx.clip();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.translate(cx, H); ctx.scale(rx, ry);
+          const gr = ctx.createRadialGradient(0, 0, 0.8, 0, 0, 1);
+          gr.addColorStop(0, "rgba(247,227,179,0)");
+          gr.addColorStop(0.9, "rgba(247,227,179," + (0.2 * a).toFixed(3) + ")");
+          gr.addColorStop(1, "rgba(247,227,179,0)");
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(0, 0, 1, Math.PI, TAU); ctx.closePath(); ctx.fill();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.beginPath(); ctx.ellipse(cx, H, rx, ry, 0, Math.PI, TAU);
+          ctx.strokeStyle = "rgba(255,246,214," + (0.55 * a).toFixed(3) + ")";
+          ctx.lineWidth = Math.max(1, (1.45 - p) * 0.8 * vmin);
+          ctx.stroke();
+          ctx.restore();
+          if (tau < 0.96 && particules.length < 220) { /* étincelles semées le long de l'onde */
+            for (let i = 0; i < 4; i++) {
+              const th = V(Math.PI, TAU), x = cx + Math.cos(th) * rx, y = H + Math.sin(th) * ry;
+              if (y < hy + 2 || x < -20 || x > W + 20) continue;
+              const tt = (y - hy) / Hf;
+              particules.push({ x, y, vx: V(-8, 8) * (0.3 + tt), vy: -V(10, 34) * (0.3 + tt), v: 0, m: V(700, 1500), r: (0.5 + 2.2 * tt) * vmin * 0.7 });
+            }
+          }
+        }
+
+        function dessinerAvant(tl, s) {
+          cta.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cta.clearRect(0, 0, W, hA);
+          if (bokeh.length) {
+            cta.globalCompositeOperation = "lighter";
+            bokeh.forEach((o) => {
+              if (tl < o.dep) return;
+              cta.globalAlpha = Math.min(1, (tl - o.dep) / 1500) * 0.22;
+              const x = o.x0 + Math.sin(s * o.f + o.ph) * 3 * vmin, y = o.y0 - yA + Math.cos(s * o.f * 1.3 + o.ph) * 1.5 * vmin;
+              cta.drawImage(LUCIOLE, x - o.r, y - o.r, o.r * 2, o.r * 2);
+            });
+            cta.globalAlpha = 1; cta.globalCompositeOperation = "source-over";
+          }
+          for (let i = 0; i < avantFleurs.length; i++) fleur(cta, avantFleurs[i], tl, s, yA);
+          for (let n = 0; n < 3; n++) {
+            cta.beginPath();
+            for (let i = 0; i < avantHerbes[n].length; i++) brin(cta, avantHerbes[n][i], tl, s, yA);
+            cta.fillStyle = TONS_AVANT[n]; cta.fill();
+          }
+        }
+
+        function dessiner(now) {
+          const debut = performance.now();
+          const tl = t0 === null ? -1 : now - t0;
+          const tau = t0 === null ? 0 : clamp(tl / DUREE, 0, 1);
+          const p = pPour(tau), s = reduit ? 0 : now / 1000;
+          const dt = clamp(now - dernier, 0, 64);
+          dernier = now;
+          if (tau >= 1 && tapis) { fond.getContext("2d").drawImage(tapis, 0, 0, W, H); tapis = null; }
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          ctx.drawImage(fond, 0, 0, W, H);
+          if (tapis && tau > 0) { /* le tapis lointain se révèle au passage de l'onde */
+            ctx.save();
+            ctx.beginPath(); ctx.ellipse(cx, H, Math.max(1, p * W * 0.62), Math.max(1, p * Hf), 0, 0, TAU); ctx.clip();
+            ctx.drawImage(tapis, 0, 0, W, H);
+            ctx.restore();
+          }
+          for (let b = 0; b < NB; b++) { /* du plus loin au plus proche */
+            const c = couches[b];
+            for (let n = 0; n < 3; n++) {
+              const L = c.herbes[n];
+              if (!L.length) continue;
+              ctx.beginPath();
+              for (let i = 0; i < L.length; i++) brin(ctx, L[i], tl, s, 0);
+              ctx.fillStyle = c.tons[n]; ctx.fill();
+            }
+            const F = c.fleurs;
+            for (let i = 0; i < F.length; i++) fleur(ctx, F[i], tl, s, 0);
+            if (b === 2) { ctx.fillStyle = brumeLoin; ctx.fillRect(0, hy, W, 0.34 * Hf); } /* perspective atmosphérique */
+          }
+          ctx.fillStyle = ombreBas; ctx.fillRect(0, hy + 0.5 * Hf, W, 0.5 * Hf + 1); /* premier plan dans l'ombre */
+          if (tau > 0 && tau < 1) onde(p, tau);
+          if (!reduit && tau > 0.25 && particules.length < 220 && Math.random() < 0.9) { /* scintillements */
+            const t = 0.01 + Math.pow(Math.random(), 1.5) * 0.3, x = Math.random() * W, y = hy + t * Hf;
+            if (ell(x, y) < p) particules.push({ x, y: y - tete * t * 0.8, vx: 0, vy: -3, v: 0, m: V(500, 1000), r: (0.4 + 2 * t) * vmin * 0.45 });
+          }
+          ctx.globalCompositeOperation = "lighter";
+          for (let i = particules.length - 1; i >= 0; i--) {
+            const q = particules[i];
+            q.v += dt;
+            if (q.v >= q.m) { particules.splice(i, 1); continue; }
+            q.x += (q.vx * dt) / 1000; q.y += (q.vy * dt) / 1000;
+            ctx.globalAlpha = Math.sin((Math.PI * q.v) / q.m) * 0.9;
+            ctx.drawImage(ETINCELLE, q.x - q.r, q.y - q.r, q.r * 2, q.r * 2);
+          }
+          for (let i = 0; i < lucioles.length; i++) {
+            const l = lucioles[i];
+            if (tl < l.dep) continue;
+            const cl = Math.max(0, Math.sin(s * l.cl + l.ph));
+            ctx.globalAlpha = Math.min(1, (tl - l.dep) / 1500) * (0.25 + 0.75 * cl * cl);
+            ctx.drawImage(LUCIOLE, l.x0 + Math.sin(s * l.f1 + l.ph) * l.A - l.s, l.y0 + Math.sin(s * l.f2 + l.ph * 1.7) * l.B - l.s, l.s * 2, l.s * 2);
+          }
+          ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+          dessinerAvant(tl, s);
+          stats.images++; stats.ms += performance.now() - debut;
+        }
+
+        function construire() {
+          mesurer(); generer(); cuireFond(); cuireTapis();
+          particules = []; construit = true;
+        }
+        function boucler(now) {
+          if (now - dernier >= 12) dessiner(now); /* ~60 i/s max, même sur écran 120 Hz */
+          requestAnimationFrame(boucler);
+        }
+        function demarrer(delai) {
+          if (!construit) construire();
+          if (t0 === null) t0 = performance.now() + (reduit ? -(DUREE + 5000) : delai);
+          if (reduit) { dessiner(performance.now()); return; }
+          if (!boucle) { boucle = true; requestAnimationFrame(boucler); }
+        }
+        let minuteur = 0;
+        window.addEventListener("resize", () => {
+          clearTimeout(minuteur);
+          minuteur = setTimeout(() => { construire(); if (!boucle) dessiner(performance.now()); }, 160);
+        });
+        requestAnimationFrame(() => { if (!construit) { construire(); dessiner(performance.now()); } });
+        return { demarrer, stats };
+      })();
+    } catch (err) {
+      console.warn("Champ de fleurs indisponible :", err);
+    }
+
     /* ── Ouverture magique ── */
     const voile = document.getElementById("voile");
     let ouvert = false;
@@ -774,11 +1451,31 @@
       setTimeout(() => { cont.innerHTML = ""; }, 3000);
     }
 
+    /* Si l'on ouvre avant les 3 s, on avance les animations CSS des 9 fleurs
+       et du message : elles démarrent alors dès l'ouverture du voile. */
+    function avancerFleurs() {
+      if (!document.getAnimations) return;
+      const zones = [document.querySelector(".flowers"), document.querySelector(".voeux")];
+      const anims = document.getAnimations().filter((a) => {
+        const cible = a.effect && a.effect.target;
+        return cible && zones.some((z) => z && z.contains(cible));
+      });
+      if (!anims.length) return;
+      /* horloge des animations CSS (elles démarrent un peu après le chargement) */
+      const avance = 3000 - (Number(anims[0].currentTime) || 0);
+      if (avance < 60) return;
+      anims.forEach((a) => {
+        try { a.currentTime = (Number(a.currentTime) || 0) + avance; } catch (e) { /* sans gravité */ }
+      });
+    }
+
     function ouvrirMagie() {
       if (ouvert) return;
       ouvert = true;
+      avancerFleurs();
       document.body.classList.add("ouvert"); /* le CSS ouvre les panneaux */
       jaillissement();
+      try { Champ.demarrer(450); } catch (e) { console.warn(e); } /* l'onde part du pied des fleurs */
       setTimeout(() => { voile.style.display = "none"; }, 2200);
     }
 
@@ -797,6 +1494,5 @@
     /* Rejouer la magie */
     document.getElementById("rejouer").addEventListener("click", () => location.reload());
   </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eecf781f76d26c',t:'MTc5ODEwNjk2NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eecf781f76d26c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
-ml>
